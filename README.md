@@ -23,6 +23,7 @@ data/        데이터 (Git에 안 올림)
 src/         학습·평가 코드
 app/         데모 웹앱
 notebooks/   실험 노트북
+sandbox/     개인 작업공간 (GitHub 아이디별, 검수 후 src·app으로)
 docs/        기획서·실험 기록
 ```
 
