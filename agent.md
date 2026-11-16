@@ -15,7 +15,7 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 
 ## Repo rules
 - Folders: `data/` (not committed), `src/` (training/evaluation code), `app/` (demo app), `notebooks/`, `docs/`, `sandbox/`.
-- Personal work goes in `sandbox/<GitHub id>/`. **Never edit someone else's sandbox folder** — leave them a note instead. Move code to `src/` / `app/` after review, then delete it from sandbox (see `sandbox/README.md`).
+- Personal work goes in `sandbox/<GitHub id>/`. Folders are split per person to avoid merge conflicts, so work in your own folder; if you do change someone else's, tell them. Move code to `src/` / `app/` after review, then delete it from sandbox (see `sandbox/README.md`).
 - `git pull --rebase` before starting, commit and push in small units, pull again right before pushing. On conflicts keep both sides' changes.
 - Report results honestly: say what was verified and what was not.
 
