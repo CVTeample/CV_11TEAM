@@ -1,0 +1,19 @@
+# 가상환경·캐시
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+
+# 데이터·학습 결과 (용량이 커서 올리지 않음)
+data/*
+!data/.gitkeep
+runs/
+*.pth
+*.pt
+
+# 수업 안내 원본 (다른 학생 이름이 있음)
+*.hwp
+팀플안내*.pdf
+팀플.txt
