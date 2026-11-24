@@ -6,7 +6,8 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - Course: 컴퓨터비전응용 (2026). Team project: **binary image classification on our own data**.
 - Required (course handout): collect two-class data (smartphone photos/videos recommended), find the best model with systematic experiments and show why the chosen method is reasonable, build a **local** web app or Windows program (no server), live demo = **video shot on the spot** goes in and a result comes out. Code comments required. PPT + report. Careful README. Hosted on GitHub.
 - Schedule: 11-23 three-line idea, 11-30 proposal + implementation, 12-7 midterm presentation, 12-14 final presentation + demo (graded).
-- Topic: **not decided yet**. The team decides; do not pick one.
+- Topic (decided 2026-11-23): **is the leaf green?** Label 0 = green covers ≥ 80% of the leaf area (background excluded), label 1 = < 80%. Plan: `docs/잎_초록색_이진분류_팀플_기획안.docx`. Possible later extension (team's call): "normal autumn colour vs. other discolouration".
+- Data layout (not committed): `data/0_초록색잎/`, `data/1_초록색아닌잎/`; `data/보관/` holds the earlier 단풍/단풍아님 photos and is not used for training.
 - Course handout: `팀플안내(컴퓨터비전응용).pdf` (repo root).
 
 ## Stack
