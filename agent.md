@@ -6,13 +6,27 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - Course: 컴퓨터비전응용 (2026). Team project: **binary image classification on our own data**.
 - Required (course handout): collect two-class data (smartphone photos/videos recommended), find the best model with systematic experiments and show why the chosen method is reasonable, build a **local** web app or Windows program (no server), live demo = **video shot on the spot** goes in and a result comes out. Code comments required. PPT + report. Careful README. Hosted on GitHub.
 - Schedule: 11-23 three-line idea, 11-30 proposal + implementation, 12-7 midterm presentation, 12-14 final presentation + demo (graded).
-- Topic (decided 2026-11-23): **is the leaf green?** Label 0 = green covers ≥ 80% of the leaf area (background excluded), label 1 = < 80%. Plan: `docs/잎_초록색_이진분류_팀플_기획안.docx`. Possible later extension (team's call): "normal autumn colour vs. other discolouration".
+- Topic (decided 2026-11-23, reframed 2026-11-30): **autumn leaf (단풍) vs. not yet turned (단풍 아님 = still green)**. The label is decided by green ratio only: label 0 = green covers ≥ 80% of the leaf area (background excluded), label 1 = < 80%. Red, yellow, brown and diseased leaves are all label 1. "Normal autumn colour vs. other discolouration (spots, lesions, drying)" is only an advanced test for later, not a training goal.
+- **Current plan: `docs/프로젝트_구체화.md`** (latest; the `.docx` plan is older and still says "green or not / optional extension"). Model: ResNet18 transfer learning (ImageNet weights from torchvision, no external API). Data target: 50 green + 50 autumn leaves.
+- Demo: the team decided on **photo upload → label + probability** (2026-11-30). The handout says "video shot on the spot"; that difference is still to be confirmed with the professor. Do not add video input on your own.
 - Data layout (not committed): `data/직접촬영/{0_초록색잎,1_초록색아닌잎}/` = our own phone photos, **top priority and the source for val/test** (the demo uses phone shots). `data/웹/{0_초록색잎,1_초록색아닌잎}/` = web images (Wikimedia Commons / Openverse, CC licences, credits in `data/웹/출처.csv`), training supplement only. `data/애매함/` (label undecided, ~80% border) and `data/보관/` (earlier 단풍/단풍아님 photos) are not used for training.
 - Course handout: `팀플안내(컴퓨터비전응용).pdf` (repo root).
 
 ## Stack
 - The class uses PyTorch + torchvision (weeks 9–11: CNN, Adam, Dropout, BatchNorm, augmentation, transfer learning with pretrained ResNet18 / VGG19-BN).
 - Decisions not written in the docs (topic, model, app framework, dataset size…) belong to the team. Ask the person you are working with; don't decide silently.
+
+## Working with the team (lessons from earlier work)
+- **Do only what was asked.** Don't add features, slides, sections or options nobody requested (e.g. video input, extra UI, extra metrics on screen). If you think something is missing, say it in one line and ask.
+- **Don't shrink the scope on your own either.** If something looks too big, ask before cutting it.
+- **When the handout and the team disagree, follow the team** and point out the difference in one line.
+- **Numbers you make up must be labelled.** Targets, hyperparameters, thresholds you chose yourself are "starting values / suggestions", never presented as decided. If numbers in different docs don't match, say so and ask; don't silently pick one.
+- **Search before saying "not defined".** Grep `docs/`, `README.md` and this file first.
+- **"Base / skeleton" means skeleton only**: folders, README outline, requirements, .gitignore. No feature code unless asked.
+- **Someone else may be editing at the same time.** Re-read the latest version of a file (or slide) right before you change it, edit on top of it, and never overwrite another person's edits with an older copy. If you change a teammate's file, tell them.
+- **Docs describe the current state.** Rewrite a plan to match the latest decision instead of stacking "changed on …" notes. When a document goes out of date, either update it or say clearly which one is the latest.
+- **Before reporting, check what is already done**, and say plainly what you verified and what you didn't.
+- **Long runs**: before starting a long training or a run without a window, say so in one line first.
 
 ## Repo rules
 - Folders: `data/` (not committed), `src/` (training/evaluation code), `app/` (demo app), `notebooks/`, `docs/`, `sandbox/`.
@@ -33,6 +47,8 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - Windows folders are case-insensitive: a "new" folder that differs only in case is the same folder. Check `git status` before pushing.
 - GitHub repo names must be ASCII (letters, digits, `-`, `_`, `.`).
 - The local app should bind to `127.0.0.1` (local only, per the course requirement).
+- PowerShell: `git commit -F -` with a here-string does not work (the message is read as a path). Write the message to a file and use `git commit -F <file>`. Also print Korean paths with `git -c core.quotepath=false status`.
+- Python output with Korean can come out garbled in the console (cp949). Write results to a UTF-8 file, or set `PYTHONIOENCODING=utf-8`.
 
 ## What not to commit
 - `data/`, `runs/`, model weights (`*.pth`, `*.pt`): too big, and photos may show faces or personal information.
