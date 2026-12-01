@@ -21,6 +21,8 @@ python -m venv .venv
 | `train.py` | 학습 한 번 + 평가 데이터 한 번 측정 + `docs/실험기록.csv`에 한 줄 |
 | `evaluate.py` | 지표·혼동행렬 그림·예측 목록·Grad-CAM → `runs/<이름>/eval/` |
 | `experiments.py` | 실험 B~F를 차례로 실행 |
+| `predict.py` | 학습 결과(`runs/<이름>/`)로 사진 한 장 판정 → 클래스별 확률. 웹앱 도구와 상관없이 씀 |
+| `app.py` | 데모 웹앱 초기 버전(Gradio): 사진 업로드 → 판정 + 확률. 지금은 모델 1만 |
 
 ## 실행 순서 (저장소 맨 위에서 `cd sandbox\moneyhipo` 후)
 ```powershell
@@ -30,6 +32,19 @@ $env:PYTHONIOENCODING='utf-8'
 ..\..\.venv\Scripts\python.exe experiments.py    # 실험 B~F (RTX 3070에서 약 5분)
 ..\..\.venv\Scripts\python.exe evaluate.py --name C_resnet18_feature
 ```
+
+## 데모 웹앱 (초기 버전)
+웹앱 도구는 팀에서 아직 안 정해서 일단 Gradio로 만들었다. 다른 도구로 바꾸면 `predict.py`는 그대로 두고 `app.py`만 새로 짠다.
+```powershell
+..\..\.venv\Scripts\python.exe -m pip install gradio            # 2026-12-02 gradio 6.32.0
+..\..\.venv\Scripts\python.exe app.py                           # 브라우저가 http://127.0.0.1:7860 으로 열림
+..\..\.venv\Scripts\python.exe app.py --run C_resnet18_finetune # 다른 학습 결과로
+..\..\.venv\Scripts\python.exe predict.py 사진.jpg              # 창 없이 판정만
+```
+- 이 컴퓨터 안에서만 열린다(127.0.0.1, 외부 공유 안 함). Gradio 사용 통계 전송은 끈다
+- `runs/C_resnet18_feature/`(학습 결과, git에 안 올림)가 있어야 한다. 없으면 `experiments.py C`를 먼저 돌린다
+- 기본 모델 C ResNet18 특징 추출은 [시작값]. 모델 2·이어 붙이기·'애매함' 출력은 아직 없다
+- 2026-12-02 확인: 앱이 뜨고 사진을 올리면 판정과 확률이 나옴. 직접 촬영 초록잎 12장 중 11장은 초록잎으로 판정했고, `20261123_135353.jpg`(가장자리가 노랗고 반점 있음, 학습 데이터)는 '초록 아님' 0.68
 
 ## 분할 (`splits/model1.csv`, 시드 42)
 - 같은 잎을 연달아 찍은 사진은 한 묶음: 촬영 시각 간격 **3초 이하** [시작값]. 사진을 직접 보고 정함(10초로 하면 다른 잎이 7장씩 묶였다)
