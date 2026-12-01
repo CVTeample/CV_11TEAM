@@ -23,6 +23,15 @@ python -m venv .venv
 | `experiments.py` | 실험 B~F를 차례로 실행 |
 | `predict.py` | 학습 결과(`runs/<이름>/`)로 사진 한 장 판정 → 클래스별 확률. 웹앱 도구와 상관없이 씀 |
 | `app.py` | 데모 웹앱 초기 버전(Gradio): 사진 업로드 → 판정 + 확률. 지금은 모델 1만 |
+| `web_leaves.py` | 위키미디어 커먼즈 '흰 바탕 위 잎' 사진(CC)을 받아 잎 한 장씩 자름 → `data/웹_조각후보/` |
+| `web_leaves_review.csv` | 자른 잎을 눈으로 본 검토 결과(초록 비율로 정한 제안 라벨을 고친 것과 뺀 것) |
+
+## 웹 잎 조각 (2026-12-02, 아직 학습에 안 넣음)
+- 출처: [Category:Leaves on white background](https://commons.wikimedia.org/wiki/Category:Leaves_on_white_background) 2909장(CC·퍼블릭 도메인, ND 제외) 중 미리보기 1672장만 받음(오래 걸려 중간에 멈춤). 대부분 Dmitry Makeev 표본 스캔(CC BY-SA 4.0)
+- 잎 찾기: 바탕색과 다른 부분 → 자(눈금) 줄 지우기 → 덩어리마다 초록 비율. 제안 라벨: 0.85 이상 초록잎, 0.50 이하 초록 아님, 사이는 애매 [시작값]
+- 종마다 사진 4장까지 [시작값], 긴 변 256픽셀 이상 잎만 → 조각 191개
+- 검토 후: **초록잎 142 / 초록 아님 18 / 애매 4(무늬잎) / 제외 27**(바늘잎·은백양 뒷면 조각·실 모양 잎 등). 출처·라이선스는 `data/웹_조각후보/출처.csv`
+- 한 사진에서 나온 조각은 묶음(`wl-<번호>`)이 같다. 웹 사진이라 학습에만 쓴다
 
 ## 실행 순서 (저장소 맨 위에서 `cd sandbox\moneyhipo` 후)
 ```powershell
