@@ -4,7 +4,7 @@ Grad-CAM: 마지막 합성곱 층의 기울기로 '모델이 사진의 어디를
 잎이 아니라 배경을 보고 있으면 배경으로 답을 외운 것이다.
 
 실행: python evaluate.py --name C_resnet18_finetune
-결과: runs/<이름>/eval/ (혼동행렬.png, gradcam.png, 예측.csv, 지표.txt)
+결과: runs/<이름>/eval/ (학습곡선.png, 혼동행렬.png, gradcam.png, 예측.csv, 지표.txt)
 """
 
 import argparse
@@ -68,6 +68,40 @@ def denorm(x: torch.Tensor) -> np.ndarray:
     return np.clip(img, 0, 1)
 
 
+def plot_history(run_dir, out_dir, name: str) -> None:
+    """학습 곡선: epoch마다 학습·검증의 손실과 정확도 (수업 evaluate_history와 같은 그림).
+
+    학습 정확도는 오르는데 검증 정확도가 멈추거나 검증 손실이 다시 오르면 과적합이다.
+    """
+    path = run_dir / "history.csv"
+    if not path.exists():
+        return
+    import csv
+
+    with open(path, encoding="utf-8-sig") as fp:
+        h = list(csv.DictReader(fp))
+    if not h:
+        return
+    ep = [int(r["epoch"]) for r in h]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.4))
+    ax1.plot(ep, [float(r["train_loss"]) for r in h], label="학습")
+    ax1.plot(ep, [float(r["val_loss"]) for r in h], label="검증")
+    ax1.set_title("손실")
+    ax1.set_xlabel("epoch")
+    ax1.legend()
+    if "train_acc" in h[0]:  # 12-03 전 실행에는 학습 정확도가 없다
+        ax2.plot(ep, [float(r["train_acc"]) for r in h], label="학습")
+    ax2.plot(ep, [float(r["val_acc"]) for r in h], label="검증")
+    ax2.set_title("정확도")
+    ax2.set_xlabel("epoch")
+    ax2.set_ylim(0, 1.02)
+    ax2.legend()
+    fig.suptitle(name)
+    fig.tight_layout()
+    fig.savefig(out_dir / "학습곡선.png", dpi=120)
+    plt.close(fig)
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--name", required=True)
@@ -86,6 +120,7 @@ def main() -> None:
     rows = select(read_split("model1"), a.split, "direct")
     out_dir = run_dir / "eval"
     out_dir.mkdir(parents=True, exist_ok=True)
+    plot_history(run_dir, out_dir, a.name)
 
     ys, ps, probs, cams, imgs = [], [], [], [], []
     for r in rows:
