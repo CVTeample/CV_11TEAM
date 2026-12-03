@@ -29,16 +29,29 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - **Docs describe the current state.** Rewrite a plan to match the latest decision instead of stacking "changed on …" notes. When a document goes out of date, either update it or say clearly which one is the latest.
 - **Before reporting, check what is already done**, and say plainly what you verified and what you didn't.
 - **Requests between teammates live in `docs/조율_요청.md`.** At the start of a session, show the user every item marked `대기` that is addressed to them. Before touching a teammate's files or shared files (`data/` in git, splits, docs), add an item there first instead of doing it.
-- **Long runs**: before starting a long training or a run without a window, say so in one line first.
+- **Long runs**: before starting a long training or a run without a window, say so in one line first. If it runs in the background for more than a few minutes, show progress (e.g. a separate terminal window with a tqdm bar) so the user can tell running from stuck.
+- **Report in three parts**: confirmed (seen in files, logs, results) / guess (with the reasoning) / unchecked (e.g. the app not actually launched, another PC). Give each feature a status: not built / built but unverified / confirmed. "Training finished" or "it imports" is not "the demo works"; launch the app and try a photo before saying so.
+- **Answer short and conclusion-first** (in Korean). When a request can be read two ways, ask back and write the answer into the docs.
+- **A one-off request is not a standing rule.** "Do this" applies to that target only, unless the user says "from now on" / "always".
+- **When the plan changes, keep it explainable in a presentation.** The 11-30 proposal is the baseline; when the current plan differs, note it as `item | proposal | now | reason` so it can be shown in the midterm/final slides.
+- **Keep status docs tidy when a piece of work ends**: mark finished items done (checklist in `docs/프로젝트_구체화.md` §10, `docs/조율_요청.md`), remove answered questions, and before listing to-dos, check `git log` that they are not already done.
+- **Hand-overs live in the repo.** An AI on another PC or the teammate's AI cannot see your session or memory; write decisions, results and next steps into the repo docs.
+- **Sub-agents only for work that really runs in parallel, or when the user asks.** They cost many tokens and reread everything; do sequential work and reviews in the main session. Parallel agents must use separate temp folders.
+- **If a tool call is blocked by a permission/safety check, don't work around it** (e.g. switching to another shell command). Say what was not done and why, and let the user decide.
 
 ## Repo rules
 - Folders: `data/` (not committed), `src/` (training/evaluation code), `app/` (demo app), `notebooks/`, `docs/`, `sandbox/`.
 - Personal work goes in `sandbox/<GitHub id>/`. Folders are split per person to avoid merge conflicts, so work in your own folder; if you do change someone else's, tell them. Move code to `src/` / `app/` after review, then delete it from sandbox (see `sandbox/README.md`).
 - `git pull --rebase` before starting, commit and push in small units, pull again right before pushing. On conflicts keep both sides' changes.
+- Before pulling, check your uncommitted edits with `git status --short`. If incoming commits touch the same file, set it aside (`git stash push -- <file>`), pull, then reapply; if the same lines conflict, show both versions and let the user choose. Never reset or discard edits without approval.
+- **Never force-add data** (`git add -f data/...`). Photos go through another channel (drive etc.); the repo only carries the label list (`sandbox/moneyhipo/labels_model1.csv`) and the split files. On 12-02/03 200 photos were force-added and had to be removed again (a pull of that removal deletes them on the other PC).
+- Before deleting, moving or overwriting files (`Remove-Item -Recurse`, `git clean`, bulk moves in `data/`), print the target list first and check that a copy exists or the action can be undone.
 - Report results honestly: say what was verified and what was not.
 
 ## Experiment rules
 - **Data leakage from video frames**: frames from the same video are near-duplicates. Split train/val/test **by video**, never by frame, or accuracy will look higher than it really is.
+- **Same for photos of the same leaf** (repeated shots, front and back): they form one group and go into the same split. Shot times alone don't always find them (the 12-02/03 photos were taken 5–20 s apart), so groups are checked by eye and written in the `group` column of the label list.
+- **When the labelling criterion changes, relabel everything** under the new rule (not only new photos), then rebuild the split. Mark borderline photos in the label list for the two people to check together.
 - Evaluate on data taken in conditions like the demo (real phone shots), not only on public datasets.
 - Choose models/hyperparameters with **val**; use **test** once at the end and report it.
 - Fix random seeds and log every run (model, pretrained/frozen, augmentation, optimizer, lr, epochs, batch size, image size, seed, best val acc + epoch, test acc, training time) in one table. This table is the evidence for "why this model".
@@ -51,7 +64,10 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - GitHub repo names must be ASCII (letters, digits, `-`, `_`, `.`).
 - The local app should bind to `127.0.0.1` (local only, per the course requirement).
 - PowerShell: `git commit -F -` with a here-string does not work (the message is read as a path). Write the message to a file and use `git commit -F <file>`. Also print Korean paths with `git -c core.quotepath=false status`.
-- Python output with Korean can come out garbled in the console (cp949). Write results to a UTF-8 file, or set `PYTHONIOENCODING=utf-8`.
+- Python output with Korean can come out garbled in the console (cp949). Write results to a UTF-8 file, or set `PYTHONIOENCODING=utf-8`. Note: `python -I` ignores `PYTHONIOENCODING`; call `sys.stdout.reconfigure(encoding="utf-8")` in the script instead.
+- PowerShell 5.1 `Out-File` / `>` add a UTF-8 BOM. For text that leaves the machine (commit message files, scripts) use `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))`. (CSV for Excel is the exception: keep `utf-8-sig`.)
+- Don't pass long or quote-heavy Python through a heredoc / `python -`; write a `.py` file in a temp folder and run it.
+- Markdown links to files with spaces or parentheses (e.g. `팀플안내(컴퓨터비전응용).pdf`, `data2(추가촬영)`) break at `)`: encode as `%20`, `%28`, `%29`.
 
 ## What not to commit
 - `data/`, `runs/`, model weights (`*.pth`, `*.pt`): too big, and photos may show faces or personal information.

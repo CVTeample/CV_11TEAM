@@ -16,8 +16,8 @@ from datetime import datetime
 
 from common import DATA, HERE, MODEL1_DIRS, SPLITS
 
-# 추가 촬영 사진의 라벨·묶음 목록 (import_new_photos.py와 같은 파일)
-NEW_CSV = HERE / "new_photos.csv"
+# 직접 촬영 전체의 라벨·묶음 목록 (organize_data.py와 같은 파일). 추가 촬영 사진은 group 칸이 채워져 있다
+NEW_CSV = HERE / "labels_model1.csv"
 
 # [시작값] 촬영 간격이 이 초 이하이면 같은 묶음(같은 잎)으로 본다
 # 사진을 직접 보니 같은 잎을 다시 찍은 건 3초 안쪽 연속 촬영이었다 (10초로 하면 다른 잎이 7장씩 묶임)
@@ -33,7 +33,7 @@ def shot_time(name: str) -> datetime:
 
 
 def read_new_groups() -> dict:
-    """추가 촬영 사진(new_photos.csv)의 파일 이름 → 묶음.
+    """추가 촬영 사진(labels_model1.csv에서 group 칸이 있는 것)의 파일 이름 → 묶음.
 
     추가 촬영은 같은 잎을 앞뒤로 5~20초 간격으로 찍어서 촬영 간격으로는 못 묶는다.
     그래서 사진을 직접 보고 같은 잎끼리 정한 묶음(group 칸)을 쓴다.
@@ -47,7 +47,7 @@ def read_new_groups() -> dict:
 def make_groups(files: list) -> list:
     """묶음 목록을 만든다.
 
-    - 추가 촬영 사진: new_photos.csv의 묶음
+    - 추가 촬영 사진: labels_model1.csv의 묶음(group 칸)
     - 처음 찍은 사진(파일 이름이 촬영 시각): 시각 순으로 정렬해 간격이 GAP_SECONDS 이하인 것끼리
     """
     new_groups = read_new_groups()
@@ -55,7 +55,12 @@ def make_groups(files: list) -> list:
     for f in files:
         if f.name in new_groups:
             by_csv.setdefault(new_groups[f.name], []).append(f)
-    files = sorted((f for f in files if f.name not in new_groups), key=lambda p: shot_time(p.name))
+    rest = [f for f in files if f.name not in new_groups]
+    # 파일 이름이 촬영 시각이 아닌데 묶음도 없으면 어느 잎인지 알 수 없다 (예외였던 사진을 0/1로 바꿀 때 생김)
+    no_group = [f.name for f in rest if not f.name[:15].replace("_", "").isdigit()]
+    if no_group:
+        raise SystemExit(f"labels_model1.csv에서 group 칸을 채워야 함: {', '.join(no_group)}")
+    files = sorted(rest, key=lambda p: shot_time(p.name))
     if not files:
         return list(by_csv.values())
     groups, cur = [], [files[0]]
@@ -95,6 +100,17 @@ def main() -> None:
     if out.exists() and not args.force:
         print(f"이미 있음: {out} (다시 만들려면 --force)")
         return
+
+    # 묶음은 클래스 폴더마다 따로 만든다. 같은 잎(같은 group)이 두 클래스에 걸치면 서로 다른 분할로 갈 수 있으니 막는다
+    new_groups = read_new_groups()
+    labels_of: dict = {}
+    for label, d in enumerate(MODEL1_DIRS):
+        for f in (DATA / "직접촬영" / d).glob("*.jpg"):
+            if f.name in new_groups:
+                labels_of.setdefault(new_groups[f.name], set()).add(label)
+    mixed = sorted(g for g, s in labels_of.items() if len(s) > 1)
+    if mixed:
+        raise SystemExit(f"같은 잎 묶음에 라벨 0과 1이 섞여 있음(라벨이나 group을 고칠 것): {', '.join(mixed)}")
 
     rng = random.Random(SEED)
     rows = []
