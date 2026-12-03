@@ -14,7 +14,10 @@ import csv
 import random
 from datetime import datetime
 
-from common import DATA, MODEL1_DIRS, SPLITS
+from common import DATA, HERE, MODEL1_DIRS, SPLITS
+
+# 추가 촬영 사진의 라벨·묶음 목록 (import_new_photos.py와 같은 파일)
+NEW_CSV = HERE / "new_photos.csv"
 
 # [시작값] 촬영 간격이 이 초 이하이면 같은 묶음(같은 잎)으로 본다
 # 사진을 직접 보니 같은 잎을 다시 찍은 건 3초 안쪽 연속 촬영이었다 (10초로 하면 다른 잎이 7장씩 묶임)
@@ -29,9 +32,32 @@ def shot_time(name: str) -> datetime:
     return datetime.strptime(name[:15], "%Y%m%d_%H%M%S")
 
 
+def read_new_groups() -> dict:
+    """추가 촬영 사진(new_photos.csv)의 파일 이름 → 묶음.
+
+    추가 촬영은 같은 잎을 앞뒤로 5~20초 간격으로 찍어서 촬영 간격으로는 못 묶는다.
+    그래서 사진을 직접 보고 같은 잎끼리 정한 묶음(group 칸)을 쓴다.
+    """
+    if not NEW_CSV.exists():
+        return {}
+    with open(NEW_CSV, encoding="utf-8-sig") as fp:
+        return {r["filename"]: r["group"] for r in csv.DictReader(fp) if r["group"]}
+
+
 def make_groups(files: list) -> list:
-    """촬영 시각 순으로 정렬해, 간격이 GAP_SECONDS 이하인 사진끼리 묶는다."""
-    files = sorted(files, key=lambda p: shot_time(p.name))
+    """묶음 목록을 만든다.
+
+    - 추가 촬영 사진: new_photos.csv의 묶음
+    - 처음 찍은 사진(파일 이름이 촬영 시각): 시각 순으로 정렬해 간격이 GAP_SECONDS 이하인 것끼리
+    """
+    new_groups = read_new_groups()
+    by_csv: dict = {}
+    for f in files:
+        if f.name in new_groups:
+            by_csv.setdefault(new_groups[f.name], []).append(f)
+    files = sorted((f for f in files if f.name not in new_groups), key=lambda p: shot_time(p.name))
+    if not files:
+        return list(by_csv.values())
     groups, cur = [], [files[0]]
     for prev, f in zip(files, files[1:]):
         if (shot_time(f.name) - shot_time(prev.name)).total_seconds() <= GAP_SECONDS:
@@ -40,7 +66,7 @@ def make_groups(files: list) -> list:
             groups.append(cur)
             cur = [f]
     groups.append(cur)
-    return groups
+    return groups + list(by_csv.values())
 
 
 def assign(groups: list, rng: random.Random) -> dict:

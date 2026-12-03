@@ -28,6 +28,7 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - **Someone else may be editing at the same time.** Re-read the latest version of a file (or slide) right before you change it, edit on top of it, and never overwrite another person's edits with an older copy. If you change a teammate's file, tell them.
 - **Docs describe the current state.** Rewrite a plan to match the latest decision instead of stacking "changed on …" notes. When a document goes out of date, either update it or say clearly which one is the latest.
 - **Before reporting, check what is already done**, and say plainly what you verified and what you didn't.
+- **Requests between teammates live in `docs/조율_요청.md`.** At the start of a session, show the user every item marked `대기` that is addressed to them. Before touching a teammate's files or shared files (`data/` in git, splits, docs), add an item there first instead of doing it.
 - **Long runs**: before starting a long training or a run without a window, say so in one line first.
 
 ## Repo rules

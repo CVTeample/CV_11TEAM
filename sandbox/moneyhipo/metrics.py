@@ -4,15 +4,17 @@ import csv
 
 import numpy as np
 
-from common import LOG_CSV
+from common import LOG_CSV, SPLIT_TAG
 
 # 실험 기록표 열 (구체화 문서 7절 '실행 기록' 항목 + 확인용 몇 칸)
 LOG_COLUMNS = [
-    "실행 이름", "실험", "대상 모델", "모델", "사전학습", "고정 범위", "데이터", "증강",
+    "실행 이름", "분할", "실험", "대상 모델", "모델", "사전학습", "고정 범위", "데이터", "증강",
     "옵티마이저", "학습률", "epoch", "배치", "입력 크기", "시드",
     "최고 검증 정확도", "그 epoch", "평가 정확도", "평가 F1(초록 아님)", "평가 혼동행렬",
     "학습 시간(초)", "메모",
 ]
+# '분할' 칸이 생기기 전(12-01) 기록에 붙일 이름
+OLD_SPLIT_TAG = "v1(12-01, 직접 75장)"
 
 
 def confusion(y_true, y_pred, n: int = 2) -> np.ndarray:
@@ -42,11 +44,18 @@ def cm_text(m: np.ndarray) -> str:
 
 
 def append_log(row: dict) -> None:
-    """실험 기록표에 한 줄 추가. 같은 '실행 이름'이 이미 있으면 그 줄을 바꾼다 (Excel용 utf-8-sig)."""
+    """실험 기록표에 한 줄 추가 (Excel용 utf-8-sig).
+
+    같은 '실행 이름'·같은 '분할'의 줄이 이미 있으면 그 줄을 바꾼다. 분할이 다르면 옛 줄은 그대로 남긴다.
+    """
+    row = {**row, "분할": row.get("분할") or SPLIT_TAG}
     rows = []
     if LOG_CSV.exists():
         with open(LOG_CSV, encoding="utf-8-sig") as fp:
-            rows = [r for r in csv.DictReader(fp) if r["실행 이름"] != row["실행 이름"]]
+            for r in csv.DictReader(fp):
+                r["분할"] = r.get("분할") or OLD_SPLIT_TAG
+                if (r["실행 이름"], r["분할"]) != (row["실행 이름"], row["분할"]):
+                    rows.append(r)
     rows.append({k: row.get(k, "") for k in LOG_COLUMNS})
     LOG_CSV.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG_CSV, "w", newline="", encoding="utf-8-sig") as fp:
