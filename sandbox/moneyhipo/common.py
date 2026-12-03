@@ -16,7 +16,8 @@ SPLITS = HERE / "splits"  # 분할 목록 (git에 올림, 한 번 정하면 안 
 LOG_CSV = ROOT / "docs" / "실험기록.csv"
 # 지금 쓰는 분할 이름 (실험기록.csv '분할' 칸). 분할을 다시 만들면 바꾼다
 # v2: 12-02·12-03 수연 추가 촬영 200장을 넣고, 12-03 새 라벨 기준으로 전부 다시 라벨링해 나눔
-SPLIT_TAG = "v2(12-03, 추가 촬영 포함, 새 라벨 기준)"
+# v2-f1: 같은 분할 v2, 최고 시점 저장·조기 종료 기준을 검증 정확도 → 검증 macro F1로 바꾼 뒤 (12-03)
+SPLIT_TAG = "v2-f1(12-03, 분할 v2, 선택 기준 macro F1)"
 
 # 모델 1 클래스: 폴더 이름 앞 숫자가 라벨
 MODEL1_CLASSES = ["초록잎", "초록 아님"]
@@ -36,6 +37,9 @@ def set_seed(seed: int) -> None:
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    # GPU 연산도 같은 결과가 나오게 (조금 느려질 수 있음)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
 
 
 def load_image(path: Path, short_side: int | None = CACHE_SHORT_SIDE) -> Image.Image:

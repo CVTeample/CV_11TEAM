@@ -10,7 +10,7 @@ from common import LOG_CSV, SPLIT_TAG
 LOG_COLUMNS = [
     "실행 이름", "분할", "실험", "대상 모델", "모델", "사전학습", "고정 범위", "데이터", "증강",
     "옵티마이저", "학습률", "epoch", "배치", "입력 크기", "시드",
-    "최고 검증 정확도", "그 epoch", "평가 정확도", "평가 F1(초록 아님)", "평가 혼동행렬",
+    "최고 검증 macro F1", "최고 검증 정확도", "그 epoch", "평가 정확도", "평가 macro F1", "평가 F1(초록 아님)", "평가 혼동행렬",
     "학습 시간(초)", "메모",
 ]
 # '분할' 칸이 생기기 전(12-01) 기록에 붙일 이름
@@ -36,6 +36,11 @@ def report(y_true, y_pred, n: int = 2) -> dict:
         f1 = 2 * prec * rec / max(prec + rec, 1e-12)
         out[c] = {"precision": float(prec), "recall": float(rec), "f1": float(f1), "support": int(m[c, :].sum())}
     return out
+
+
+def macro_f1(rep: dict, n: int = 2) -> float:
+    """두 클래스 F1의 평균. 한쪽 클래스만 맞혀서는 높아지지 않는다 (모델 선택·조기 종료 기준)."""
+    return float(sum(rep[c]["f1"] for c in range(n)) / n)
 
 
 def cm_text(m: np.ndarray) -> str:

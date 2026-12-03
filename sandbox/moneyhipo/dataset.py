@@ -16,13 +16,26 @@ from common import DATA, MEAN, STD, SPLITS, load_image
 IMG_SIZE = 224
 
 
-def build_transform(train: bool, aug: str = "basic"):
-    """학습용(증강 포함) 또는 평가용 변환을 만든다. aug: none / basic / color"""
+def build_transform(train: bool, aug: str = "basic", view: str = "crop", gray: bool = False):
+    """학습용(증강 포함) 또는 평가용 변환을 만든다.
+
+    aug: none / basic / color
+    view: crop = 짧은 변 256 → 가운데 224 자르기 (긴 쪽 가장자리가 잘림)
+          full = 사진 전체를 정사각형으로 줄임 (비율은 찌그러지지만 가장자리가 안 잘림, 실험 J)
+    gray: True면 흑백으로 바꿔 3채널로 넣는다 (색 정보를 빼도 되는지 보는 실험 I)
+    """
     norm = [transforms.ToTensor(), transforms.Normalize(MEAN, STD)]
+    pre = [transforms.Grayscale(num_output_channels=3)] if gray else []
     if not train or aug == "none":
+        if view == "full":
+            return transforms.Compose([*pre, transforms.Resize((IMG_SIZE, IMG_SIZE)), *norm])
         # 평가: 짧은 변을 256으로 맞춘 뒤 가운데 224를 자른다 (잎을 화면 중앙에 크게 찍는 규칙)
-        return transforms.Compose([transforms.Resize(256), transforms.CenterCrop(IMG_SIZE), *norm])
+        return transforms.Compose([*pre, transforms.Resize(256), transforms.CenterCrop(IMG_SIZE), *norm])
+    if view == "full":
+        # 전체를 정사각형으로 줄인 뒤 자르기 증강 (평가 때와 같은 비율로 보게)
+        pre = [*pre, transforms.Resize((256, 256))]
     t = [
+        *pre,
         # [시작값] 무작위 자르기: 원래 넓이의 60~100%
         transforms.RandomResizedCrop(IMG_SIZE, scale=(0.6, 1.0)),
         transforms.RandomHorizontalFlip(),
@@ -35,6 +48,11 @@ def build_transform(train: bool, aug: str = "basic"):
         # 실험 F 전용: 채도·색조까지 흔든다 (라벨을 흐리는지 확인용)
         t.append(transforms.ColorJitter(saturation=0.3, hue=0.05))
     return transforms.Compose([*t, *norm])
+
+
+def transform_for(cfg: dict, train: bool):
+    """실행 설정(config.json)에 맞는 변환. 학습·평가·웹앱이 같은 전처리를 쓰게 한다."""
+    return build_transform(train, cfg.get("aug", "basic"), cfg.get("view", "crop"), cfg.get("gray", False))
 
 
 def read_split(name: str = "model1") -> list:

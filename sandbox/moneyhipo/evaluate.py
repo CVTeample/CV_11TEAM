@@ -20,8 +20,8 @@ import torch.nn.functional as F
 from matplotlib import font_manager
 
 from common import DATA, MEAN, MODEL1_CLASSES, RUNS, STD, device, load_image
-from dataset import build_transform, read_split, select
-from metrics import cm_text, report
+from dataset import read_split, select, transform_for
+from metrics import cm_text, macro_f1, report
 from models import build_model, cam_layer
 
 # 그림에 한글이 깨지지 않게 맑은 고딕을 쓴다 (윈도우)
@@ -92,6 +92,8 @@ def plot_history(run_dir, out_dir, name: str) -> None:
     if "train_acc" in h[0]:  # 12-03 전 실행에는 학습 정확도가 없다
         ax2.plot(ep, [float(r["train_acc"]) for r in h], label="학습")
     ax2.plot(ep, [float(r["val_acc"]) for r in h], label="검증")
+    if "val_f1" in h[0]:  # 저장 기준(검증 macro F1)
+        ax2.plot(ep, [float(r["val_f1"]) for r in h], "--", label="검증 macro F1")
     ax2.set_title("정확도")
     ax2.set_xlabel("epoch")
     ax2.set_ylim(0, 1.02)
@@ -111,11 +113,11 @@ def main() -> None:
     run_dir = RUNS / a.name
     cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     dev = device()
-    model = build_model(cfg["model"], pretrained=False)
+    model = build_model(cfg["model"], pretrained=False, head_dropout=cfg.get("head_dropout", 0.0))
     model.load_state_dict(torch.load(run_dir / "best.pth", map_location=dev))
     model.to(dev).eval()
     cam = GradCAM(model, cam_layer(model, cfg["model"]))
-    tf = build_transform(False)
+    tf = transform_for(cfg, False)  # 학습 때와 같은 평가 전처리 (흑백·전체 축소 설정 반영)
 
     rows = select(read_split("model1"), a.split, "direct")
     out_dir = run_dir / "eval"
@@ -135,7 +137,8 @@ def main() -> None:
         imgs.append(denorm(x[0].detach()))
 
     rep = report(ys, ps)
-    lines = [f"{a.name} / {a.split} {len(rows)}장", f"정확도 {rep['acc']:.3f}", f"혼동행렬(행=정답, 열=예측) {cm_text(rep['cm'])}"]
+    lines = [f"{a.name} / {a.split} {len(rows)}장", f"정확도 {rep['acc']:.3f}, macro F1 {macro_f1(rep):.3f}",
+             f"혼동행렬(행=정답, 열=예측) {cm_text(rep['cm'])}"]
     for c, cname in enumerate(MODEL1_CLASSES):
         lines.append(f"{cname}: 정밀도 {rep[c]['precision']:.3f}, 재현율 {rep[c]['recall']:.3f}, F1 {rep[c]['f1']:.3f}, {rep[c]['support']}장")
     (out_dir / "지표.txt").write_text("\n".join(lines), encoding="utf-8")

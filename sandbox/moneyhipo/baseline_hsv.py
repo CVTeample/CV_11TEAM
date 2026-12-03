@@ -18,7 +18,7 @@ from torchvision import transforms
 
 from common import DATA, RUNS, load_image
 from dataset import read_split, select
-from metrics import append_log, cm_text, report
+from metrics import append_log, cm_text, macro_f1, report
 
 # [시작값] 색이 있는 픽셀(잎 후보): 채도 ≥ 0.25, 밝기 ≥ 0.20 (0~1 기준)
 S_MIN, V_MIN = 0.25, 0.20
@@ -79,8 +79,9 @@ def main() -> None:
             "실행 이름": f"A_hsv_th{th:.2f}", "실험": "A", "대상 모델": 1, "모델": "HSV 초록 비율 규칙",
             "사전학습": "-", "고정 범위": "-", "데이터": "직접촬영", "증강": "-", "옵티마이저": "-",
             "학습률": "-", "epoch": "-", "배치": "-", "입력 크기": 224, "시드": "-",
-            "최고 검증 정확도": f"{fit_rep['acc']:.3f}", "그 epoch": "-",
-            "평가 정확도": f"{rep['acc']:.3f}", "평가 F1(초록 아님)": f"{rep[1]['f1']:.3f}",
+            "최고 검증 macro F1": f"{macro_f1(fit_rep):.3f}", "최고 검증 정확도": f"{fit_rep['acc']:.3f}", "그 epoch": "-",
+            "평가 정확도": f"{rep['acc']:.3f}", "평가 macro F1": f"{macro_f1(rep):.3f}",
+            "평가 F1(초록 아님)": f"{rep[1]['f1']:.3f}",
             "평가 혼동행렬": cm_text(rep["cm"]), "학습 시간(초)": f"{time.time() - t0:.1f}",
             "메모": f"기준 {th:.2f}; '최고 검증 정확도' 칸은 학습+검증 전체 정확도",
         })

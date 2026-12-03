@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 
 from common import MODEL1_CLASSES, RUNS, device, load_image
-from dataset import build_transform
+from dataset import transform_for
 from models import build_model
 
 # [시작값] 데모에 쓸 기본 모델: 실험기록에서 고른 C ResNet18 특징 추출 (구체화 6절 선택 규칙)
@@ -27,10 +27,10 @@ class Predictor:
         run_dir = RUNS / run
         cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
         self.dev = device()
-        self.model = build_model(cfg["model"], pretrained=False)
+        self.model = build_model(cfg["model"], pretrained=False, head_dropout=cfg.get("head_dropout", 0.0))
         self.model.load_state_dict(torch.load(run_dir / "best.pth", map_location=self.dev))
         self.model.to(self.dev).eval()
-        self.tf = build_transform(False)  # 평가 때와 같은 전처리 (256으로 줄이고 가운데 224 자르기)
+        self.tf = transform_for(cfg, False)  # 그 실행의 평가 때와 같은 전처리
         self.run = run
 
     @torch.no_grad()
