@@ -25,8 +25,8 @@ from dataset import LeafDataset, read_split, select, transform_for
 from metrics import append_log, cm_text, macro_f1, report
 from models import build_model, remap_head, set_stage
 
-# [시작값] 구체화 문서 6절 표
-DEFAULTS = {"batch": 16, "epochs": 30, "patience": 5, "lr_feature": 1e-3, "lr_finetune": 1e-4, "lr_all": 1e-3}
+# 구체화 문서 6절 표. epoch·참음은 12-03 실험 L 결과로 30·5 → 60·10으로 바꿈(검증 53장에서 5번 참음은 너무 일찍 멈춤)
+DEFAULTS = {"batch": 16, "epochs": 60, "patience": 10, "lr_feature": 1e-3, "lr_finetune": 1e-4, "lr_all": 1e-3}
 # 실험 H: SGD는 수업 11주 전이학습 설정(모멘텀 0.9)을 따른다
 SGD_MOMENTUM = 0.9
 

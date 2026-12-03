@@ -68,11 +68,15 @@ def seeded(name: str, seed: int) -> str:
     return name if seed == 42 else f"{name}_s{seed}"
 
 
+# 12-03 실험은 옛 기본값(최대 30 epoch·5번 참음)으로 돌렸다. 기본값이 60·10으로 바뀌었으므로
+# 다시 돌려도 기록과 같은 설정이 되게 epoch·참음을 따로 적지 않은 실험은 30·5로 고정한다
+OLD_STOP = dict(epochs=30, patience=5)
+
 PLAN = []
 for _seed in SEEDS:
     for _exp, _name, _kw, _init in BASE:
         PLAN.append((_exp, make_cfg(name=seeded(_name, _seed), exp=_exp, seed=_seed,
-                                    init=seeded(_init, _seed) if _init else None, **_kw)))
+                                    init=seeded(_init, _seed) if _init else None, **{**OLD_STOP, **_kw})))
 
 # 실험 G: 데이터 양. 평가는 고정, 학습 데이터만 묶음 단위로 줄인다. 시드마다 뽑히는 묶음과 초기값이 달라진다
 G_FRACS = [0.25, 0.5, 0.75, 1.0]
@@ -80,7 +84,7 @@ G_SEEDS = [42, 7, 123]  # [시작값] 시드 3개
 for _frac in G_FRACS:
     for _seed in G_SEEDS:
         PLAN.append(("G", make_cfg(name=f"G_frac{int(_frac * 100)}_s{_seed}", exp="G", model="resnet18",
-                                   stage="feature", frac=_frac, seed=_seed)))
+                                   stage="feature", frac=_frac, seed=_seed, **OLD_STOP)))
 
 
 def plot_g() -> None:
