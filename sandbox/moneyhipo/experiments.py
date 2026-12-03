@@ -48,6 +48,18 @@ BASE = [
     ("M", "M_mobilenetv3s_finetune", dict(model="mobilenet_v3_small", stage="finetune"), "M_mobilenetv3s_feature"),
     ("M", "M_effb0_feature", dict(model="efficientnet_b0", stage="feature"), None),
     ("M", "M_effb0_finetune", dict(model="efficientnet_b0", stage="finetune"), "M_effb0_feature"),
+    # 실험 N: 후보 다시 비교. 1~3단계 결론(웹 사진을 빼면 평가가 높음 E, 긴 학습이 안정적 L)을 합쳐
+    # 직접 촬영만 + 최대 60 epoch·10번 참음으로 ResNet18 / MobileNetV3-Small / EfficientNet-B0
+    ("N", "N_resnet18_feature_direct_ep60",
+     dict(model="resnet18", stage="feature", data="direct", epochs=60, patience=10), None),
+    ("N", "N_resnet18_finetune_direct_ep60",
+     dict(model="resnet18", stage="finetune", data="direct", epochs=60, patience=10), "N_resnet18_feature_direct_ep60"),
+    ("N", "N_mobilenetv3s_feature_direct_ep60",
+     dict(model="mobilenet_v3_small", stage="feature", data="direct", epochs=60, patience=10), None),
+    ("N", "N_effb0_feature_direct_ep60",
+     dict(model="efficientnet_b0", stage="feature", data="direct", epochs=60, patience=10), None),
+    ("N", "N_effb0_finetune_direct_ep60",
+     dict(model="efficientnet_b0", stage="finetune", data="direct", epochs=60, patience=10), "N_effb0_feature_direct_ep60"),
 ]
 
 
