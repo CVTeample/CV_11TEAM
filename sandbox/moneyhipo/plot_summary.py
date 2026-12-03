@@ -67,11 +67,12 @@ def main() -> None:
     for y, (name, label) in zip(ys, rows):
         m, s, n = data[name]
         ax.errorbar(m, y, xerr=s, fmt="o", ms=7, color=BLUE, ecolor=BLUE, elinewidth=2, capsize=0)
-        ax.text(1.005, y, f"{m:.3f}" + (f" ±{s:.3f}" if n > 1 else ""), va="center", ha="left", fontsize=8, color=MUTED,
+        ax.text(1.02, y, f"{m:.3f}" + (f" ±{s:.3f}" if n > 1 else ""), va="center", ha="left", fontsize=8, color=MUTED,
                 transform=ax.get_yaxis_transform())
     ax.set_yticks(ys)
     ax.set_yticklabels([label for _, label in rows], fontsize=9, color=INK)
-    ax.set_xlim(0.55, 1.0)
+    ax.set_xlim(0.55, 1.015)  # 1.000 점이 잘리지 않게 조금 넓힘
+    ax.set_xticks([0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_xlabel("평가 정확도 (평가 55장, 시드 3개 평균 ± 표준편차)", fontsize=9, color=INK)
     ax.set_title("모델 1 (초록잎 / 초록 아님) 실험 요약", fontsize=11, color=INK, loc="left")
     ax.grid(axis="x", color=GRID, linewidth=1)
