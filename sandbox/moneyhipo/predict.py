@@ -16,14 +16,15 @@ from common import MODEL1_CLASSES, RUNS, device, load_image
 from dataset import transform_for
 from models import build_model
 
-# [시작값] 데모에 쓸 기본 모델: 실험기록에서 고른 C ResNet18 특징 추출 (구체화 6절 선택 규칙)
-DEFAULT_RUN = "C_resnet18_feature"
+# 데모에 쓸 모델 1: 실험 N EfficientNet-B0 미세조정, 직접 촬영만, 시드 42 (검증 최고, R8·R11)
+DEFAULT_RUN = "N_effb0_finetune_direct_ep60"
 
 
 class Predictor:
     """runs/<이름>/의 설정과 가중치를 읽어 두고, 사진을 넣으면 클래스별 확률을 돌려준다."""
 
-    def __init__(self, run: str = DEFAULT_RUN):
+    def __init__(self, run: str = DEFAULT_RUN, classes=MODEL1_CLASSES):
+        self.classes = list(classes)  # 모델 2는 ["단풍", "단풍 아님"]을 넘긴다
         run_dir = RUNS / run
         cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
         self.dev = device()
@@ -38,7 +39,7 @@ class Predictor:
         """사진 경로 → {클래스 이름: 확률}. 폰 사진 회전 정보도 반영한다."""
         x = self.tf(load_image(Path(path))).unsqueeze(0).to(self.dev)
         prob = self.model(x).softmax(1)[0].cpu().tolist()
-        return {name: p for name, p in zip(MODEL1_CLASSES, prob)}
+        return {name: p for name, p in zip(self.classes, prob)}
 
 
 def main() -> None:

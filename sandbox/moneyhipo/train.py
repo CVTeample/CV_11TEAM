@@ -88,7 +88,7 @@ def run(cfg: dict, show_bar: bool = True) -> dict:
     out_dir = RUNS / cfg["name"]
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    rows = read_split("model1")
+    rows = read_split(cfg.get("split", "model1"))  # 모델 2 임시 학습은 split="model2_tmp"
     train_rows = subsample(select(rows, "train", cfg["data"]), cfg["frac"], cfg["seed"])
     train_ds = LeafDataset(train_rows, transform_for(cfg, True))
     # 검증·평가는 데모와 같은 직접 촬영 사진만
@@ -174,6 +174,8 @@ def run(cfg: dict, show_bar: bool = True) -> dict:
             fp.write(f"{h['epoch']},{h['train_loss']:.4f},{h['train_acc']:.4f},{h['val_loss']:.4f},"
                      f"{h['val_acc']:.4f},{h['val_f1']:.4f}\n")
 
+    if cfg.get("nolog"):  # 임시 학습(예: cascade 확인용 모델 2)은 실험기록에 안 남긴다
+        return result
     stage_name = {"feature": "몸통 고정(fc만)", "finetune": "마지막 블록+fc", "all": "전체"}[cfg["stage"]]
     append_log({
         "실행 이름": cfg["name"], "실험": cfg["exp"], "대상 모델": 1, "모델": cfg["model"],
