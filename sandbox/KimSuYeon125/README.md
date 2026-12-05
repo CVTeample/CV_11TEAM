@@ -1,83 +1,79 @@
-# sandbox/moneyhipo — 모델 1 (초록잎 vs 초록 아님) 학습·평가 코드
+# 김수연 개인 작업
 
-검수 전 코드다. 검수 후 `src/`로 옮긴다. 계획은 [docs/프로젝트_구체화.md](../../docs/프로젝트_구체화.md).
+Gradio 사진 데모와 개인 실험 실행 코드, 촬영 검토 자료를 관리한다. 모델·전처리·학습·예측은 [팀 공통 코드](../moneyhipo/README.md)를 직접 사용한다.
 
-## 환경 (데스크톱, NVIDIA GPU)
+## 날짜별 작업과 결과
+
+### 2026-12-02 · 첫 예비 실험과 Gradio 데모
+
+직접 촬영한 100장 중 경계 사진 8장을 보류했다. 나머지는 학습 55장, 검증 14장, 평가 23장으로 나눴다. 같은 평가 사진에서 ResNet18은 **87.0%(20/23)**, 작은 CNN은 **95.7%(22/23)**였다. 비교 기준인 HSV는 기본 기준에서 87.0%, 학습·검증 사진으로 조정한 기준에서 95.7%였다. 사진을 올리면 초록잎 판정과 확률을 볼 수 있는 개인 Gradio 화면을 만들었다. [예비 평가와 오분류 설명](new_photo_results/모델1_예비평가.txt)
+
+### 2026-12-03 · R4 코드 정리와 모델 1 개인 비교
+
+개인 폴더의 공통 코드 복사본을 정리했다. Gradio 화면과 개인 실험 실행 코드를 이 폴더에 두고, 모델·전처리·학습·예측은 팀 폴더에서 직접 불러온다. **직접 촬영한 개인 사진만** 사용해 두 모델을 비교했다. 학습 사진은 1차 촬영분 82장 또는 1·2차 촬영분 130장이고, 검증 35장과 평가 28장은 네 번 모두 같다. ImageNet 특징 추출, 시드 42, 최대 60에포크, patience 10을 사용하고 검증 macro F1로 최적 가중치를 골랐다.
+
+| 모델 | 학습 사진 | 최고 검증 macro F1 | 평가 정확도 |
+|---|---:|---:|---:|
+| ResNet18 | 82장 | 0.844 | 92.9% (26/28) |
+| ResNet18 | 130장 | 1.000 | 100% (28/28) |
+| MobileNetV3-Small | 82장 | 0.971 | 100% (28/28) |
+| MobileNetV3-Small | 130장 | 0.971 | 100% (28/28) |
+
+개인 평가에서 `1000038536.jpg` 한 장을 실험 준비 단계에 보류했다. 팀 분할 v2는 유지했다. 두 조건은 촬영 차수와 시드 1개의 영향을 받으므로 개인 예비 결과로 기록한다. Gradio에는 130장으로 학습한 두 가중치를 연결하고, 실제 사진에서 모델별 판정과 확률 표시를 확인했다.
+
+[상세 실험기록](new_photo_results/실험기록.csv) · [개인 작업기록](작업기록.txt) · [조율 요청 R9](../../docs/조율_요청.md#r9-개인-모델-1-실험-결과-검토-12-03-수연)
+
+### 2026-12-04 · 모델 2 개인 예비 실험
+
+새 단풍색 기준으로 분류한 개인 사진 107장 중 예외 9장을 제외했다. 단풍 66장, 단풍 아님 32장을 잎 묶음 단위로 나눴다. 세 모델 모두 학습 58장, 검증 20장, 평가 20장으로 동일하다. 평가에는 단풍 14장과 단풍 아님 6장이 있다.
+
+ImageNet 특징 추출, 시드 42, 최대 60에포크, patience 10으로 학습했다. 검증 macro F1이 가장 높았던 가중치를 저장했고, 동률일 때는 검증 손실이 낮은 쪽을 골랐다. 개인 `train_KSY_model2.py`는 torchvision을 직접 사용한다.
+
+| 모델 | 최고 검증 macro F1 | 평가 정확도 | 평가 macro F1 | 실제 에포크 |
+| --- | ---: | ---: | ---: | ---: |
+| ResNet18 | 0.890 | 70% (14/20) | 0.670 | 15 |
+| EfficientNet-B0 | 1.000 | 55% (11/20) | 0.549 | 27 |
+| MobileNetV3-Small | 0.947 | 60% (12/20) | 0.596 | 18 |
+
+이 결과는 시드 하나와 평가 사진 20장으로 얻었다. EfficientNet-B0는 검증 macro F1이 가장 높았고, 같은 평가에서는 ResNet18이 가장 많이 맞혔다. 2단계 데모 기본값은 검증 기준에 따른 EfficientNet-B0이며 화면에서 다른 모델로 바꿀 수 있다.
+
+2단계 데모는 저장소 루트에서 `& $py sandbox/KimSuYeon125/app2.py`로 실행한다. 기본 주소는 http://127.0.0.1:7862 이다. 1차가 초록 아님을 예측할 때만 2차가 실행된다. 기존 `app.py`는 별도로 사용할 수 있다.
+
+## 실행 환경
+
+저장소 루트에서 PowerShell로 실행한다. 기존 개인 가상환경이 있으면 설치 단계는 생략한다.
+
 ```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-.venv\Scripts\python.exe -m pip install torchinfo numpy matplotlib pillow tqdm
+$py = ".\sandbox\KimSuYeon125\.venv\Scripts\python.exe"
+# 가상환경이 없을 때만 아래 설치 명령을 실행한다.
+python -m venv sandbox/KimSuYeon125/.venv
+& $py -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+& $py -m pip install gradio numpy pillow tqdm
 ```
-2026-12-01 데스크톱에서 torch 2.11.0+cu128, CUDA 사용 확인. GPU가 없으면 CPU로 돈다(사진이 적어 몇 분이면 됨).
 
-## 파일
-| 파일 | 하는 일 |
-|------|---------|
-| `common.py` | 경로·상수, 사진 읽기(폰 사진 회전 정보 반영, 짧은 변 320으로 줄임), 시드 고정 |
-| `split.py` | 직접 촬영 사진을 묶음 단위로 학습/검증/평가로 나눠 `splits/model1.csv`에 저장. 웹 사진은 학습에만 |
-| `dataset.py` | 데이터셋, 전처리(224, ImageNet 정규화)·증강(none / basic / color) |
-| `baseline_hsv.py` | 실험 A: HSV 초록 픽셀 비율 규칙 |
-| `models.py` | ResNet18 / VGG19-BN(전이학습), 작은 CNN(처음부터), 학습 범위(feature / finetune / all) |
-| `train.py` | 학습 한 번 + 평가 데이터 한 번 측정 + `docs/실험기록.csv`에 한 줄 |
-| `evaluate.py` | 지표·혼동행렬 그림·예측 목록·Grad-CAM → `runs/<이름>/eval/` |
-| `experiments.py` | 실험 B~F를 차례로 실행 |
-| `predict.py` | 학습 결과(`runs/<이름>/`)로 사진 한 장 판정 → 클래스별 확률. 웹앱 도구와 상관없이 씀 |
-| `app.py` | 데모 웹앱 초기 버전(Gradio): 사진 업로드 → 판정 + 확률. 지금은 모델 1만 |
-| `web_leaves.py` | 위키미디어 커먼즈 '흰 바탕 위 잎' 사진(CC)을 받아 잎 한 장씩 자름 → `data/웹_조각후보/` |
-| `web_leaves_review.csv` | 자른 잎을 눈으로 본 검토 결과(초록 비율로 정한 제안 라벨을 고친 것과 뺀 것) |
+## Gradio 사진 데모
 
-## 웹 잎 조각 (2026-12-02, 아직 학습에 안 넣음)
-- 출처: [Category:Leaves on white background](https://commons.wikimedia.org/wiki/Category:Leaves_on_white_background) 2909장(CC·퍼블릭 도메인, ND 제외) 중 미리보기 1672장만 받음(오래 걸려 중간에 멈춤). 대부분 Dmitry Makeev 표본 스캔(CC BY-SA 4.0)
-- 잎 찾기: 바탕색과 다른 부분 → 자(눈금) 줄 지우기 → 덩어리마다 초록 비율. 제안 라벨: 0.85 이상 초록잎, 0.50 이하 초록 아님, 사이는 애매 [시작값]
-- 종마다 사진 4장까지 [시작값], 긴 변 256픽셀 이상 잎만 → 조각 191개
-- 검토 후: **초록잎 142 / 초록 아님 18 / 애매 4(무늬잎) / 제외 27**(바늘잎·은백양 뒷면 조각·실 모양 잎 등). 출처·라이선스는 `data/웹_조각후보/출처.csv`
-- 한 사진에서 나온 조각은 묶음(`wl-<번호>`)이 같다. 웹 사진이라 학습에만 쓴다
-
-## 실행 순서 (저장소 맨 위에서 `cd sandbox\moneyhipo` 후)
 ```powershell
-$env:PYTHONIOENCODING='utf-8'
-..\..\.venv\Scripts\python.exe split.py          # 이미 있으면 그대로 둠 (평가 데이터 고정)
-..\..\.venv\Scripts\python.exe baseline_hsv.py   # 실험 A
-..\..\.venv\Scripts\python.exe experiments.py    # 실험 B~F (RTX 3070에서 약 5분)
-..\..\.venv\Scripts\python.exe evaluate.py --name C_resnet18_feature
+& $py sandbox/KimSuYeon125/app.py
 ```
 
-## 데모 웹앱 (초기 버전)
-웹앱 도구는 팀에서 아직 안 정해서 일단 Gradio로 만들었다. 다른 도구로 바꾸면 `predict.py`는 그대로 두고 `app.py`만 새로 짠다.
+기본 주소는 http://127.0.0.1:7861 이다. 1·2차 촬영분으로 학습한 가중치가 있으면 MobileNetV3-Small과 ResNet18을 화면에서 선택할 수 있다. 이전 개인 모델은 `app.py --run resnet18_new_photos`로 실행한다. 가중치와 설정 파일은 해당 실행 폴더에 있어야 하며, 가중치는 Git에 포함되지 않는다.
+
+## 개인 실험 실행 방법
+
+팀 분할 v2에서 개인 촬영분만 사용한다. 두 조건의 검증·평가 사진은 같고, 학습에 1차 촬영분만 사용할지 1·2차를 모두 사용할지만 바꾼다. R7에서 예외로 제안한 사진 한 장은 개인 실험에서 보류한다. 이전 23장 평가와는 분할이 다르므로 새 두 조건을 서로 비교한다.
+
 ```powershell
-..\..\.venv\Scripts\python.exe -m pip install gradio            # 2026-12-02 gradio 6.32.0
-..\..\.venv\Scripts\python.exe app.py                           # 브라우저가 http://127.0.0.1:7860 으로 열림
-..\..\.venv\Scripts\python.exe app.py --run C_resnet18_finetune # 다른 학습 결과로
-..\..\.venv\Scripts\python.exe predict.py 사진.jpg              # 창 없이 판정만
+# 분할 파일만 준비한다. 모델을 학습하거나 평가하지 않는다.
+& $py sandbox/KimSuYeon125/run_new_photos.py prepare --batch first
+& $py sandbox/KimSuYeon125/run_new_photos.py prepare --batch both
 ```
-- 이 컴퓨터 안에서만 열린다(127.0.0.1, 외부 공유 안 함). Gradio 사용 통계 전송은 끈다
-- `runs/C_resnet18_feature/`(학습 결과, git에 안 올림)가 있어야 한다. 없으면 `experiments.py C`를 먼저 돌린다
-- 기본 모델 C ResNet18 특징 추출은 [시작값]. 모델 2·이어 붙이기·'애매함' 출력은 아직 없다
-- 2026-12-02 확인: 앱이 뜨고 사진을 올리면 판정과 확률이 나옴. 직접 촬영 초록잎 12장 중 11장은 초록잎으로 판정했고, `20261123_135353.jpg`(가장자리가 노랗고 반점 있음, 학습 데이터)는 '초록 아님' 0.68
 
-## 분할 (`splits/model1.csv`, 시드 42)
-- 같은 잎을 연달아 찍은 사진은 한 묶음: 촬영 시각 간격 **3초 이하** [시작값]. 사진을 직접 보고 정함(10초로 하면 다른 잎이 7장씩 묶였다)
-- 비율 학습:검증:평가 = **6:2:2** [시작값, 구체화 문서 13절 '아직 안 정한 것']
-- 결과: 학습 = 직접 초록잎 7 + 웹 초록잎 75 + 직접 초록 아님 38 / 검증 = 초록잎 2 + 초록 아님 12 / 평가 = 초록잎 3 + 초록 아님 13
+실험을 시작할 때만 아래 명령을 실행한다. 기본 모델은 MobileNetV3-Small 특징 추출이며, `--model resnet18` 또는 `--model efficientnet_b0`로 바꿀 수 있다. 첫 학습에는 사전학습 가중치 다운로드가 필요할 수 있다.
 
-## 2026-12-01 결과 (모델 1, 전체 표는 `docs/실험기록.csv`)
-| 실행 | 데이터 | 검증 정확도 | 평가 정확도 |
-|------|--------|-------------|-------------|
-| A HSV 규칙(기준 0.80) | 직접 | 0.864 (학습+검증) | 0.812, 초록잎 3장 모두 틀림 |
-| C ResNet18 특징 추출 | 직접+웹 | 1.000 | 1.000 |
-| C ResNet18 미세조정 | 직접+웹 | 1.000 | 1.000 |
-| B 작은 CNN(처음부터) | 직접+웹 | 1.000 | 1.000 |
-| D VGG19-BN 특징 추출 | 직접+웹 | 1.000 | 1.000 |
-| D VGG19-BN 미세조정 | 직접+웹 | 1.000 | 0.938 |
-| E ResNet18 특징 추출 | 직접만 | 0.929 | 1.000 |
-| E ResNet18 미세조정 | 직접만 | 1.000 | 1.000 |
-| F ResNet18 특징 추출, 증강 없음 | 직접+웹 | 1.000 | 1.000 |
-| F ResNet18 특징 추출, 색 증강 | 직접+웹 | 1.000 | 1.000 |
+```powershell
+& $py sandbox/KimSuYeon125/run_new_photos.py train --batch first
+& $py sandbox/KimSuYeon125/run_new_photos.py train --batch both
+```
 
-읽는 법과 한계
-- **평가 데이터가 16장(초록잎 3장)뿐이라 딥러닝 모델끼리는 차이가 안 난다.** 한 장 틀리면 0.938이다. 모델 비교의 근거로 쓰려면 초록잎 직접 촬영을 더 찍어 검증·평가를 늘려야 한다
-- 선택 규칙(구체화 6절: 검증이 같으면 단순한 특징 추출)대로면 **C ResNet18 특징 추출**
-- HSV 규칙이 실패한 이유: 가운데를 잘라도 손바닥·낙엽·덤불 같은 배경 색이 섞인다. 초록잎(손 위, 갈색 낙엽 배경)의 초록 비율은 0.09~0.67, 초록 아님(초록 덤불 배경)은 최대 0.70
-- **배경 쏠림**: 초록잎은 거의 다 '손 위 + 갈색 낙엽 배경', 초록 아님은 거의 다 '초록 덤불 배경'이다. Grad-CAM으로 보면 ResNet18은 잎을 보고 판정했지만, 작은 CNN은 초록 아님 사진에서 덤불 배경을 보는 경우가 있었다. 배경을 섞어 찍으면(초록잎을 덤불 위에, 단풍을 손 위에) 이 위험이 줄어든다
-- 실험 E(웹 사진 '지름길' 확인): 웹 없이 직접 촬영만으로도 평가 1.000이라, 지금 평가 데이터로는 웹 사진 영향이 드러나지 않는다
-- 시드 하나(42)로 한 번씩만 돌렸다
+분할과 결과는 `personal_experiments/first/`와 `personal_experiments/both/`에 각각 저장한다. 기존 사진 검토표는 `label_review/`, 기존 평가 결과는 `new_photo_results/`에 있다.
