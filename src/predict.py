@@ -34,10 +34,14 @@ class Predictor:
         self.tf = transform_for(cfg, False)  # 그 실행의 평가 때와 같은 전처리
         self.run = run
 
-    @torch.no_grad()
     def __call__(self, path: str | Path) -> dict:
         """사진 경로 → {클래스 이름: 확률}. 폰 사진 회전 정보도 반영한다."""
-        x = self.tf(load_image(Path(path))).unsqueeze(0).to(self.dev)
+        return self.image(load_image(Path(path)))
+
+    @torch.no_grad()
+    def image(self, im) -> dict:
+        """이미 읽어 줄인 PIL 사진(영상 프레임 등) → {클래스 이름: 확률}."""
+        x = self.tf(im).unsqueeze(0).to(self.dev)
         prob = self.model(x).softmax(1)[0].cpu().tolist()
         return {name: p for name, p in zip(self.classes, prob)}
 

@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import RUNS  # noqa: E402
+from common import RUNS, load_image  # noqa: E402
 from predict import DEFAULT_RUN, Predictor  # noqa: E402
 
 MODEL2_RUN = "M2_effb0_finetune_s42"  # 최종 모델 2 (model2.py, 12-06). 임시였던 것은 T2_tmp_effb0_feature
@@ -35,6 +35,11 @@ def read_band(run: str):
     return DEFAULT_BAND
 
 
+def mean_probs(ps: list) -> dict:
+    """여러 장의 {클래스: 확률}을 클래스마다 평균낸다."""
+    return {k: sum(p[k] for p in ps) / len(ps) for k in ps[0]}
+
+
 class Cascade:
     """사진 경로 → 최종 판정과 단계별 확률."""
 
@@ -45,16 +50,22 @@ class Cascade:
         self.run1, self.run2 = run1, run2
 
     def __call__(self, path) -> dict:
-        p1s = self.m1(path)
+        """사진 경로 하나 → 판정."""
+        return self.images([load_image(Path(path))])
+
+    def images(self, ims: list) -> dict:
+        """PIL 사진 여러 장(영상 프레임) → 판정. 확률은 프레임 평균으로 내고, 규칙은 사진 한 장과 같다."""
+        p1s = mean_probs([self.m1.image(im) for im in ims])
         p1 = p1s["초록 아님"]
         lo1, hi1 = self.band1
-        out = {"모델1": p1s, "모델2": None}
+        out = {"모델1": p1s, "모델2": None, "모델2_참고용": False}
         if p1 < lo1:
             out["판정"] = "초록잎"
             return out
-        # 초록 아님이거나 애매하면 모델 2도 돌린다 (애매할 때는 참고용)
-        p2s = self.m2(path)
+        # 초록 아님이거나 애매하면 모델 2도 돌린다 (애매할 때는 참고용, 최종 판정에 안 씀)
+        p2s = mean_probs([self.m2.image(im) for im in ims])
         out["모델2"] = p2s
+        out["모델2_참고용"] = p1 <= hi1
         if p1 <= hi1:
             out["판정"] = "애매함"
             out["이유"] = f"초록잎인지 확실하지 않음 (초록 아님 확률 {p1:.2f}, 범위 {lo1}~{hi1})"

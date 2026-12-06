@@ -47,13 +47,17 @@ def load_image(path: Path, short_side: int | None = CACHE_SHORT_SIDE) -> Image.I
     # 한글 경로도 문제없도록 PIL로 직접 연다
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im)
-        im = im.convert("RGB")
-        if short_side is not None:
-            w, h = im.size
-            scale = short_side / min(w, h)
-            if scale < 1:
-                im = im.resize((round(w * scale), round(h * scale)), Image.BICUBIC)
-        return im.copy()
+        return shrink(im.convert("RGB"), short_side)
+
+
+def shrink(im: Image.Image, short_side: int | None = CACHE_SHORT_SIDE) -> Image.Image:
+    """짧은 변을 short_side로 줄인다(더 작으면 그대로). 사진·영상 프레임 모두 학습 때와 같은 크기로 맞춘다."""
+    if short_side is not None:
+        w, h = im.size
+        scale = short_side / min(w, h)
+        if scale < 1:
+            im = im.resize((round(w * scale), round(h * scale)), Image.BICUBIC)
+    return im.copy()
 
 
 def device() -> torch.device:
