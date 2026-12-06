@@ -44,7 +44,7 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - Personal work goes in `sandbox/<GitHub id>/`. Folders are split per person to avoid merge conflicts, so work in your own folder; if you do change someone else's, tell them. Move code to `src/` / `app/` after review, then delete it from sandbox (see `sandbox/README.md`).
 - `git pull --rebase` before starting, commit and push in small units, pull again right before pushing. On conflicts keep both sides' changes.
 - Before pulling, check your uncommitted edits with `git status --short`. If incoming commits touch the same file, set it aside (`git stash push -- <file>`), pull, then reapply; if the same lines conflict, show both versions and let the user choose. Never reset or discard edits without approval.
-- **Never force-add data** (`git add -f data/...`). Photos go through another channel (drive etc.); the repo only carries the label list (`sandbox/moneyhipo/labels_model1.csv`) and the split files. On 12-02/03 200 photos were force-added and had to be removed again (a pull of that removal deletes them on the other PC).
+- **Never force-add data** (`git add -f data/...`). Photos go through another channel (drive etc.); the repo only carries the label list (`src/labels_model1.csv`) and the split files. On 12-02/03 200 photos were force-added and had to be removed again (a pull of that removal deletes them on the other PC).
 - Before deleting, moving or overwriting files (`Remove-Item -Recurse`, `git clean`, bulk moves in `data/`), print the target list first and check that a copy exists or the action can be undone.
 - Report results honestly: say what was verified and what was not.
 

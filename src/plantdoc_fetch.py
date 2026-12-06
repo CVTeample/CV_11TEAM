@@ -3,7 +3,7 @@
 PlantDoc 사진은 밭에서 잎 여러 장을 찍은 것이라, 우리 데이터(잎 한 장을 가운데 크게)와 맞추려고
 라벨 CSV의 잎 상자(xmin~ymax)대로 잘라 쓴다. 처음에는 클래스마다 몇 장만 받는다(소량 먼저).
 
-사용: python -I sandbox/moneyhipo/plantdoc_fetch.py --per-class 20
+사용: python -I src/plantdoc_fetch.py --per-class 20
 결과: data/웹_병든잎/조각/<종류>/, data/웹_병든잎/출처.csv, data/웹_병든잎/_미리보기/<종류>.jpg
 """
 import argparse
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "웹_병든잎"
 RAW = OUT / "_원본"
 BASE_URL = "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Object-Detection-Dataset/master/"

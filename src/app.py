@@ -5,8 +5,8 @@
 - 수업 조건대로 이 컴퓨터 안에서만 열린다(127.0.0.1, 외부 공유 안 함)
 - 웹앱 도구를 바꾸게 되면 판정은 cascade.py를 그대로 쓰고 이 파일만 새로 만든다
 
-실행: python -I sandbox/moneyhipo/app.py         (브라우저에서 http://127.0.0.1:7860)
-      python -I sandbox/moneyhipo/app.py --run2 <모델 2 실행 이름>
+실행: python -I src/app.py         (브라우저에서 http://127.0.0.1:7860)
+      python -I src/app.py --run2 <모델 2 실행 이름>
 """
 
 import argparse

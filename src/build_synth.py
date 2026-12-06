@@ -6,8 +6,8 @@
 배경 판은 학습 사진에서 잎 부분을 지우고(inpaint) 만든다. 붙인 잎이 가운데를 덮으므로 지운 흔적은 대부분 가려진다.
 평가 사진의 배경은 쓰지 않는다(평가 사진 정보가 학습 배경과 섞이지 않게).
 
-결과: data/합성도전/{green,brown}/<원래이름>.jpg, sandbox/moneyhipo/splits/synth.csv (git에 올림, 사진은 안 올림)
-사용: python -I sandbox/moneyhipo/build_synth.py
+결과: data/합성도전/{green,brown}/<원래이름>.jpg, src/splits/synth.csv (git에 올림, 사진은 안 올림)
+사용: python -I src/build_synth.py
 """
 import csv
 import random

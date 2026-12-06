@@ -13,8 +13,8 @@
 평가: 평가 55장 + 합성 도전(초록 배경 / 갈색 배경, build_synth.py). 마스크는 데모와 같이 GrabCut으로 만든 것(leaf_mask.py).
 기존 실험 N 가중치(원본 파이프라인)도 합성 도전으로 같이 잰다(참고).
 
-실행: python -I sandbox/moneyhipo/mask_exp.py
-결과: runs/O_*/, docs/실험기록.csv(실험 O), sandbox/moneyhipo/results/실험O_마스크.csv·요약
+실행: python -I src/mask_exp.py
+결과: runs/O_*/, docs/실험기록.csv(실험 O), src/results/실험O_마스크.csv·요약
 """
 import csv
 import json

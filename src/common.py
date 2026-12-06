@@ -7,8 +7,8 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
-# 저장소 맨 위 폴더 (이 파일은 sandbox/moneyhipo/ 안에 있음)
-ROOT = Path(__file__).resolve().parents[2]
+# 저장소 맨 위 폴더 (이 파일은 src/ 안에 있음)
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RUNS = ROOT / "runs"  # 학습 결과 (git에 안 올림)
 HERE = Path(__file__).resolve().parent

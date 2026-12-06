@@ -4,7 +4,7 @@
 수연 개인 예비 평가(sandbox/KimSuYeon125/.../도전 사진 1차 모델 예비 평가)와 결과가 달라서, 팀 모델 기준으로 확인한다.
 
 결과: results/수연도전7장_N모델.md
-사용: python -I sandbox/moneyhipo/eval_ksy_challenge.py
+사용: python -I src/eval_ksy_challenge.py
 """
 import sys
 from pathlib import Path

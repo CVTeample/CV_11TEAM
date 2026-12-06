@@ -6,7 +6,7 @@ GrabCut: 사진 가장자리 띠를 '확실한 배경', 나머지를 '아마 잎
 마스크는 common.load_image()로 줄인 사진(짧은 변 320, EXIF 회전 반영)과 같은 크기로 만들어
 data/마스크/<원래 경로>.png 에 저장한다(git에 안 올림).
 
-사용: python -I sandbox/moneyhipo/leaf_mask.py   (분할 목록의 직접 촬영 사진 전체 마스크 + 미리보기)
+사용: python -I src/leaf_mask.py   (분할 목록의 직접 촬영 사진 전체 마스크 + 미리보기)
 """
 import sys
 from pathlib import Path

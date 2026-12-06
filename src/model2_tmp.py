@@ -8,7 +8,7 @@
 - 단풍 아님(1): 단풍아님/직접촬영 12장 중 667을 뺀 11장(12-05 R10 답변: 667 제외, 653·664 포함) + 단풍아님/웹사진 39장(학습에만)
 - 분할: 묶음 단위로 단풍 6:2:2, 직접 촬영 단풍 아님 11장은 7:2:2. 웹 사진은 학습에만 (팀 규칙)
 결과: splits/model2_tmp.csv, runs/T2_tmp_effb0_feature/ (가중치)
-사용: python -I sandbox/moneyhipo/model2_tmp.py
+사용: python -I src/model2_tmp.py
 """
 import csv
 import random
@@ -20,7 +20,7 @@ from common import SPLITS  # noqa: E402
 from train import make_cfg, run  # noqa: E402
 
 KSY = Path("..") / "sandbox" / "KimSuYeon125" / "KSY_모델2_라벨검토"  # data/ 기준 상대 경로
-ROOT_KSY = Path(__file__).resolve().parents[1] / "KimSuYeon125" / "KSY_모델2_라벨검토"
+ROOT_KSY = Path(__file__).resolve().parents[1] / "sandbox" / "KimSuYeon125" / "KSY_모델2_라벨검토"
 BORDER = {"1000038667"}  # R10 답변(12-05): 667은 빼고 653·664는 단풍 아님에 넣는다
 RUN = "T2_tmp_effb0_feature"
 

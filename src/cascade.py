@@ -11,7 +11,7 @@
 애매함 범위는 runs/<실행 이름>/ambiguity.json에서 읽는다(ambiguity.py가 검증 데이터로 만듦).
 파일이 없으면 0.3~0.7 [시작값]. 지금 모델 2(임시)는 검증 단풍 아님이 2장뿐이라 범위를 정하지 못해 시작값을 쓴다.
 
-사용(확인용): python -I sandbox/moneyhipo/cascade.py 사진1.jpg 사진2.jpg ...
+사용(확인용): python -I src/cascade.py 사진1.jpg 사진2.jpg ...
 """
 import argparse
 import json

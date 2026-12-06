@@ -7,8 +7,8 @@
    평가 20장에서 수연 라벨과 비교한다. 마스크 있음/없음(사진 전체)을 둘 다 한다.
 
 기준값은 모두 [시작값]이며 팀이 사진을 보고 정한다.
-사용: python -I sandbox/moneyhipo/leaf_color.py
-결과: sandbox/moneyhipo/results/model2_color/ (CSV·요약), runs/model2_color/ (마스크 미리보기, git 안 올림)
+사용: python -I src/leaf_color.py
+결과: src/results/model2_color/ (CSV·요약), runs/model2_color/ (마스크 미리보기, git 안 올림)
 """
 import csv
 import random
@@ -19,9 +19,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 LABELS = ROOT / "sandbox" / "KimSuYeon125" / "KSY_모델2_라벨검토" / "재분류_복사본" / "labels.csv"
-OUT = ROOT / "sandbox" / "moneyhipo" / "results" / "model2_color"
+OUT = ROOT / "src" / "results" / "model2_color"
 PREVIEW = ROOT / "runs" / "model2_color"
 CLASSES = ("단풍", "단풍아님")
 

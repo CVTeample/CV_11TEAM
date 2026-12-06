@@ -7,7 +7,7 @@
 - 라벨을 정하지 못한 사진(data/애매함, 학습에 안 씀)이 범위 안에 드는지도 참고로 본다
 
 결과: results/애매함_범위.md, results/애매함_확률.csv, runs/<데모 모델>/ambiguity.json (웹앱이 읽음)
-사용: python -I sandbox/moneyhipo/ambiguity.py
+사용: python -I src/ambiguity.py
 """
 import csv
 import json
