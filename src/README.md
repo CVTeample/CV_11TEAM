@@ -1,13 +1,13 @@
-# src — 모델 1 (초록잎 vs 초록 아님) 학습·평가 코드
+# src — 학습·평가 코드 (모델 1 초록잎 / 모델 2 단풍 / cascade)
 
-검수 전 코드다. 검수 후 `src/`로 옮긴다. 계획은 [docs/프로젝트_구체화.md](../../docs/프로젝트_구체화.md).
-발표용으로 과정을 순서대로 정리한 글은 [docs/모델1_실험과정.md](../../docs/모델1_실험과정.md).
+12-06 검수 후 `sandbox/moneyhipo/`에서 옮겼다(R12). 데모 앱은 [`app/app.py`](../app/app.py). 계획은 [docs/프로젝트_구체화.md](../docs/프로젝트_구체화.md).
+발표용으로 과정을 순서대로 정리한 글은 [docs/모델1_실험과정.md](../docs/모델1_실험과정.md).
 
 ## 환경 (데스크톱, NVIDIA GPU)
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-.venv\Scripts\python.exe -m pip install torchinfo numpy matplotlib pillow tqdm
+.venv\Scripts\python.exe -m pip install -r requirements.txt   # 나머지 (gradio, opencv-python 포함)
 ```
 2026-12-01 데스크톱에서 torch 2.11.0+cu128, CUDA 사용 확인. GPU가 없으면 CPU로 돈다(사진이 적어 몇 분이면 됨).
 
@@ -26,14 +26,16 @@ python -m venv .venv
 | `results/` | 발표·공유용으로 `runs/`에서 복사해 둔 요약표와 그림 (runs/는 git에 안 올라감) |
 | `predict.py` | 학습 결과(`runs/<이름>/`)로 사진 한 장 판정 → 클래스별 확률. 기본 모델 1 = `N_effb0_finetune_direct_ep60` |
 | `cascade.py` | 모델 1 → 모델 2 → 최종 판정(초록잎 / 단풍 / 단풍 아님 / 애매함). 애매함 범위는 `runs/<이름>/ambiguity.json` |
-| `ambiguity.py` | 모델 1 애매함 범위를 검증 데이터로 정함 → `results/애매함_범위.md`, `runs/<데모 모델>/ambiguity.json` |
-| `model2_tmp.py` | cascade 확인용 **임시** 모델 2 (수연 12-05 라벨, 실험기록에 안 남김) → `splits/model2_tmp.csv`, `runs/T2_tmp_effb0_feature/` |
-| `app.py` | 데모 웹앱(Gradio, 127.0.0.1): 사진 업로드 → 최종 판정 + 단계별 확률 (cascade 사용) |
+| `ambiguity.py` | 애매함 범위를 검증 데이터로 정함 → `results/애매함_범위.md`. `--model2`면 모델 2 → `results/애매함_범위_모델2.md`. 범위는 `runs/<데모 모델>/ambiguity.json` |
+| `model2_tmp.py` | 모델 2 분할 규칙(`build_split`)과 cascade 확인용 **임시** 모델 2 (실험기록에 안 남김) |
+| `model2.py` | **최종 모델 2** (R12 나): EfficientNet-B0 특징 추출 → 미세조정, 시드 3개 → `splits/model2.csv`, `runs/M2_effb0_*`, `results/모델2_결과.md` |
+| `eval_cascade.py` | cascade 전체 평가: 두 모델 학습·검증에 안 쓴 직접 촬영 + 수연 도전 7장 → `results/cascade_평가.md` |
+| `eval_536.py` | R7: `1000038536`을 넣을 때/뺄 때 실험 N 후보 평가 정확도 → `results/536_포함제외.md` |
 | `eval_ksy_challenge.py` | 수연 도전 사진 7장을 실험 N 후보 모델 전부로 판정(보고용) → `results/수연도전7장_N모델.md` |
 | `web_leaves.py` | 위키미디어 커먼즈 '흰 바탕 위 잎' 사진(CC)을 받아 잎 한 장씩 자름 → `data/웹_조각후보/` |
 | `web_leaves_review.csv` | 자른 잎을 눈으로 본 검토 결과(초록 비율로 정한 제안 라벨을 고친 것과 뺀 것) |
 | `labels_model1.csv` | 직접 촬영 276장 전체의 모델 1 라벨(0 / 1 / X=예외)·묶음·촬영일. **라벨은 여기서 고친다** |
-| `organize_data.py` | `labels_model1.csv`대로 사진을 `data/직접촬영/{0,1}/`·`data/애매함/`으로 옮김 |
+| `organize_data.py` | `labels_model1.csv`대로 사진을 `data/직접촬영/{0,1}/`·`data/애매함/`으로 옮김. **12-06 이후 다시 돌리지 않는다**(536을 X로 바꿔 평가 사진이 빠짐. `split.py --force`도 금지, 평가 데이터 고정) |
 | `leaf_mask.py` | GrabCut 잎 마스크(손·흰 종이 제거) → `data/마스크/` + 미리보기 `runs/mask_model1/` |
 | `build_synth.py` | 합성 도전 사진: 평가 분할 잎을 학습 분할 배경(초록 덤불·갈색 바닥)에 붙임 → `data/합성도전/`, 목록 `splits/synth.csv` |
 | `mask_exp.py` | 실험 O: 원본 / 배경 검게 / RGB+마스크 4채널 비교(시드 3개). 끝난 실행은 건너뜀 → `results/실험O_*` |
@@ -41,7 +43,7 @@ python -m venv .venv
 | `plantdoc_fetch.py` | 모델 2 참고: PlantDoc 병든 잎 80장 잘라 받기 → `data/웹_병든잎/` (쓸 만한 건 5장 정도) |
 
 ## 직접 촬영 라벨 (12-03, 새 기준)
-- 기준은 [구체화 문서 2절](../../docs/프로젝트_구체화.md): 초록 계열이 눈에 띄면 초록잎, 무색으로 바랜 잎은 예외(X)
+- 기준은 [구체화 문서 2절](../docs/프로젝트_구체화.md): 초록 계열이 눈에 띄면 초록잎, 무색으로 바랜 잎은 예외(X)
 - 11-23 촬영 75장 + 12-02·03 수연 추가 촬영 200장 + 예전 애매함 1장 = 276장 → **초록잎 112 / 초록 아님 157 / 예외 7**
 - 처음 라벨: 11-23은 예전 폴더, 12-02는 수연 임시 라벨, 12-03은 AI 제안. 그 위에 새 기준으로 다시 봄(AI가 사진을 보고 제안)
 - 검수(12-03): 다른 AI가 라벨을 가린 채 276장을 따로 라벨링해 비교 → 271장(98.2%) 일치. 불일치 5장 중 `1000038397`만 1→X로 고침(회백색으로 바램), 나머지는 그대로
@@ -55,28 +57,18 @@ python -m venv .venv
 - 검토 후: **초록잎 142 / 초록 아님 18 / 애매 4(무늬잎) / 제외 27**(바늘잎·은백양 뒷면 조각·실 모양 잎 등). 출처·라이선스는 `data/웹_조각후보/출처.csv`
 - 한 사진에서 나온 조각은 묶음(`wl-<번호>`)이 같다. 웹 사진이라 학습에만 쓴다
 
-## 실행 순서 (저장소 맨 위에서 `cd sandbox\moneyhipo` 후)
+## 실행 순서 (저장소 맨 위에서)
 ```powershell
-$env:PYTHONIOENCODING='utf-8'
-..\..\.venv\Scripts\python.exe split.py          # 이미 있으면 그대로 둠 (평가 데이터 고정)
-..\..\.venv\Scripts\python.exe baseline_hsv.py   # 실험 A
-..\..\.venv\Scripts\python.exe experiments.py    # 실험 B~H (12-01 B~F는 RTX 3070에서 약 5분, 12-03 데이터·G·H 추가 후는 더 걸림)
-..\..\.venv\Scripts\python.exe experiments.py G H  # 고른 실험만
-..\..\.venv\Scripts\python.exe evaluate.py --name C_resnet18_feature
+.venv\Scripts\python.exe -I src/split.py          # 이미 있으면 그대로 둠 (평가 데이터 고정)
+.venv\Scripts\python.exe -I src/baseline_hsv.py   # 실험 A
+.venv\Scripts\python.exe -I src/experiments.py    # 실험 B~N (고른 것만: experiments.py K L M)
+.venv\Scripts\python.exe -I src/evaluate.py --name N_effb0_finetune_direct_ep60
+.venv\Scripts\python.exe -I src/model2.py         # 최종 모델 2 (끝난 실행은 건너뜀)
+.venv\Scripts\python.exe -I src/ambiguity.py; .venv\Scripts\python.exe -I src/ambiguity.py --model2
+.venv\Scripts\python.exe -I src/eval_cascade.py   # cascade 전체 평가
+.venv\Scripts\python.exe -I src/predict.py 사진.jpg   # 창 없이 모델 1 판정만
+.venv\Scripts\python.exe -I app/app.py            # 데모 앱 → http://127.0.0.1:7860
 ```
-
-## 데모 웹앱 (초기 버전)
-웹앱 도구는 팀에서 아직 안 정해서 일단 Gradio로 만들었다. 다른 도구로 바꾸면 `predict.py`는 그대로 두고 `app.py`만 새로 짠다.
-```powershell
-..\..\.venv\Scripts\python.exe -m pip install gradio            # 2026-12-02 gradio 6.32.0
-..\..\.venv\Scripts\python.exe app.py                           # 브라우저가 http://127.0.0.1:7860 으로 열림
-..\..\.venv\Scripts\python.exe app.py --run C_resnet18_finetune # 다른 학습 결과로
-..\..\.venv\Scripts\python.exe predict.py 사진.jpg              # 창 없이 판정만
-```
-- 이 컴퓨터 안에서만 열린다(127.0.0.1, 외부 공유 안 함). Gradio 사용 통계 전송은 끈다
-- `runs/C_resnet18_feature/`(학습 결과, git에 안 올림)가 있어야 한다. 없으면 `experiments.py C`를 먼저 돌린다
-- 기본 모델 C ResNet18 특징 추출은 [시작값]. 모델 2·이어 붙이기·'애매함' 출력은 아직 없다
-- 2026-12-02 확인: 앱이 뜨고 사진을 올리면 판정과 확률이 나옴. 직접 촬영 초록잎 12장 중 11장은 초록잎으로 판정했고, `20261123_135353.jpg`(가장자리가 노랗고 반점 있음, 학습 데이터)는 '초록 아님' 0.68
 
 ## 분할 (`splits/model1.csv`, 시드 42)
 - 같은 잎을 찍은 사진은 한 묶음으로 같은 분할에 넣는다
@@ -87,12 +79,27 @@ $env:PYTHONIOENCODING='utf-8'
 - `split.py`는 추가 촬영 사진에 group이 비어 있거나, 같은 group에 라벨 0과 1이 섞여 있으면 멈춘다(같은 잎이 다른 분할로 새는 것 방지)
 - v1 (12-01, 아래 결과): 학습 = 직접 초록잎 7 + 웹 75 + 초록 아님 38 / 검증 = 2 + 12 / 평가 = 3 + 13
 
+## 2026-12-06 최종 모델 2 + cascade 전체 평가 + 데모 앱 (마무리)
+- **최종 모델 1** (R13): `N_effb0_finetune_direct_ep60` = EfficientNet-B0 미세조정, 직접 촬영만. 평가 0.988±0.009(시드 3개)
+- **R7 `1000038536`**: 라벨을 X(예외)로 바꾸고 분할은 그대로. 넣을 때/뺄 때 평가 정확도는 EfficientNet-B0 미세조정 0.988 / 0.988로 같음(`results/536_포함제외.md`)
+- **최종 모델 2** (`model2.py`, R12 나): 모델 1과 같은 코드·방식(EfficientNet-B0, 특징 추출 → 미세조정, 60 epoch·10번 참음, 시드 42·7·123). 데이터 학습 87(웹 39 포함) / 검증 23 / 평가 14, 검증·평가의 단풍 아님은 2장씩
+
+| 모델 2 단계 | 검증 macro F1 | 검증 손실 | 평가 정확도 |
+|---|---|---|---|
+| 특징 추출 | 1.000±0.000 | 0.013±0.003 | 0.833±0.034 |
+| 미세조정 (선택) | 1.000±0.000 | 0.006±0.003 | 0.952±0.067 |
+
+  - 검증이 같아서 가중치 저장 기준과 같은 '검증 손실이 낮은 쪽'으로 미세조정을 골랐다. 구체화 6절 '차이가 없으면 특징 추출' 규칙이면 특징 추출이다. 평가 결과를 본 뒤의 판단이라 보고서에 밝힌다
+- **모델 2 애매함 범위**: 단풍 아님 확률 0.3~0.7 [시작값]. 검증에서 틀린 사진이 없어 데이터로 정하지 못함
+- **cascade 전체 평가** (`eval_cascade.py`, 두 모델 학습·검증에 안 쓴 직접 촬영 35장): 맞힘 27 / **틀림 0** / 애매함 8. 애매함은 초록잎 4장(덤불·그늘), 덤불 위 단풍 3장(모델 2 확률 0.39~0.54), 단풍 아님 1장. 표 `results/cascade_평가.md`
+- **데모 앱** `app/app.py`: 사진·영상(프레임 8장 평균)·웹캠. 12-06 앱을 띄워 브라우저로 단풍 사진·단풍 영상·초록잎 영상·애매한 사진·깨진 파일을 넣어 확인
+
 ## 2026-12-05 애매함 표시 + cascade + 데모 앱 (검수 전, 조율 요청 R12)
 - **애매함 범위 (모델 1)**: 초록 아님 확률 **0.1~0.9면 애매함**. 규칙 [시작값]: 검증 53장에서 틀린 사진이 모두 들어오는 가장 좁은 범위. 검증 오답이 1장(확률 0.12)뿐이라 그 1장으로 정해짐. 이 범위면 검증 7장·평가 6장이 애매함이고, 범위 밖은 검증·평가 모두 전부 맞힘. 라벨 못 정한 7장(`data/애매함/`)은 2장만 범위 안(나머지는 바랜 잎이라 초록 아님 확률 0.8 이상). 표 `results/애매함_범위.md`, 확률 `results/애매함_확률.csv`
 - **cascade** (`cascade.py`): 모델 1이 초록잎이면 끝, 애매하면 '애매함'(모델 2 결과는 참고로 표시), 초록 아님이면 모델 2. 모델 2 범위는 아직 0.3~0.7 [시작값]
 - **임시 모델 2** (`model2_tmp.py`): EfficientNet-B0 특징 추출. 학습 단풍 41 / 단풍 아님 46(웹 39 포함), 검증 21 / 2, 평가 12 / 2라 숫자는 의미 없음. 수연 도전 사진 7장(초록 덤불 위 단풍)에서 5장을 단풍 아님, 2장을 애매함으로 봄 → 배경·조명으로 나눈 것으로 추정(단풍 아님 학습 사진이 웹·밤 바닥). 이 7장은 최종 모델 2 선택에 쓰지 않는다
 - **수연 도전 사진 7장 × 실험 N 모델** (`eval_ksy_challenge.py` → `results/수연도전7장_N모델.md`): EfficientNet-B0(미세조정·특징 추출)·ResNet18 시드 3개 모두 7/7, MobileNetV3-Small 6/7(569 노란 단풍잎을 초록잎으로). R8 선택 규칙에는 안 씀(보고용)
-- **데모 앱** (`app.py`): 앱을 띄워 Gradio API로 사진 3장을 올려 판정이 나오는 것 확인(초록잎 / 애매함 / 단풍). 브라우저 화면은 눈으로 안 봄
+- **데모 앱** (옛 `src/app.py`, 12-06 `app/app.py`로 바꿈): 앱을 띄워 Gradio API로 사진 3장을 올려 판정이 나오는 것 확인(초록잎 / 애매함 / 단풍). 브라우저 화면은 눈으로 안 봄
 
 ## 2026-12-05 실험 O: 마스크로 배경 영향 줄이기 (이득 없음, 실험 N 방식 유지)
 N에서 틀린 사진이 대부분 초록 덤불 위 단풍이라, 잎 마스크로 배경을 가리면 나아지는지 비교했다. 직접 촬영만, 60 epoch·10번 참음, 시드 3개, 27회.

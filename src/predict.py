@@ -1,9 +1,9 @@
-"""학습한 모델로 사진 한 장을 판정한다. 웹앱(app.py)이 이 파일을 쓴다.
+"""학습한 모델로 사진 한 장을 판정한다. cascade.py와 웹앱(app/app.py)이 이 파일을 쓴다.
 
 웹앱 도구(Gradio 등)와 상관없이 쓸 수 있게 예측 부분만 따로 뒀다.
-도구를 바꾸면 app.py만 새로 만들면 된다.
+도구를 바꾸면 app/app.py만 새로 만들면 된다.
 
-실행(확인용): python predict.py 사진.jpg --run C_resnet18_feature
+실행(확인용): python -I src/predict.py 사진.jpg --run N_effb0_finetune_direct_ep60
 """
 
 import argparse
