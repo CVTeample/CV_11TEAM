@@ -112,5 +112,48 @@ def main():
     print("\n".join(head + lines))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--model2" not in sys.argv:
     main()
+
+
+# ---------------------------------------------------------------------------
+# 모델 2 애매함 범위 (12-06, 최종 모델 2가 정해진 뒤). 같은 규칙을 '단풍 아님' 확률에 쓴다.
+# 사용: python -I src/ambiguity.py --model2
+M2_DEMO = "M2_effb0_finetune_s42"  # src/results/모델2_선택.json과 같게
+M2_SEEDS = [M2_DEMO, "M2_effb0_finetune_s7", "M2_effb0_finetune_s123"]
+
+
+def main_model2():
+    sys.stdout.reconfigure(encoding="utf-8")
+    rows = read_split("model2")
+    sets = {"val": select(rows, "val", "direct"), "test": select(rows, "test", "direct")}
+    lines, chosen = [], None
+    for run in M2_SEEDS:
+        model, cfg = load(run)
+        res = {k: probs_for(model, cfg, v) for k, v in sets.items()}
+        vy, _, vpr = res["val"]
+        val_wrong = [p for y, p in zip(vy, vpr) if y != int(p > 0.5)]
+        need = max((abs(p - 0.5) for p in val_wrong), default=None)
+        half = DEFAULT_HALF if need is None else next((h for h in HALF_WIDTHS if h >= need), HALF_WIDTHS[-1])
+        if run == M2_DEMO:
+            chosen = half
+        lines.append(f"### {run}")
+        lines.append(f"- 검증에서 틀린 사진 {len(val_wrong)}장 → 범위 {0.5 - half:.2f}~{0.5 + half:.2f}"
+                     + (" (틀린 사진이 없어 시작값)" if need is None else ""))
+        for k, (ys, _, pr) in res.items():
+            lines.append(f"- {k} 단풍 아님 확률: 단풍 사진 " + ", ".join(f"{p:.2f}" for y, p in zip(ys, pr) if y == 0)
+                         + " / 단풍 아님 사진 " + ", ".join(f"{p:.2f}" for y, p in zip(ys, pr) if y == 1))
+        lines.append("")
+    lo, hi = round(0.5 - chosen, 2), round(0.5 + chosen, 2)
+    (RUNS / M2_DEMO / "ambiguity.json").write_text(
+        json.dumps({"low": lo, "high": hi, "rule": "검증 오답이 모두 들어오는 가장 좁은 범위, 없으면 0.3~0.7 [시작값]"},
+                   ensure_ascii=False, indent=2), encoding="utf-8")
+    head = [f"# 애매함 범위 (모델 2, 데모 모델 `{M2_DEMO}`)", "",
+            f"**데모에 쓰는 범위: 단풍 아님 확률 {lo}~{hi}이면 '애매함'.** 규칙은 모델 1과 같다(검증 오답이 모두 들어오는 가장 좁은 범위, 없으면 0.3~0.7 [시작값]).",
+            "검증 23장(단풍 아님 2장)이라 범위를 데이터로 정할 근거가 약하다. 평가는 확인만 했다.", ""]
+    (OUT / "애매함_범위_모델2.md").write_text("\n".join(head + lines), encoding="utf-8")
+    print("\n".join(head + lines))
+
+
+if __name__ == "__main__" and "--model2" in sys.argv:
+    main_model2()

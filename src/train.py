@@ -178,7 +178,7 @@ def run(cfg: dict, show_bar: bool = True) -> dict:
         return result
     stage_name = {"feature": "몸통 고정(fc만)", "finetune": "마지막 블록+fc", "all": "전체"}[cfg["stage"]]
     append_log({
-        "실행 이름": cfg["name"], "실험": cfg["exp"], "대상 모델": 1, "모델": cfg["model"],
+        "실행 이름": cfg["name"], "분할": cfg.get("split_tag"), "실험": cfg["exp"], "대상 모델": cfg.get("target", 1), "모델": cfg["model"],
         "사전학습": "ImageNet" if cfg["model"] != "smallcnn" else "없음", "고정 범위": stage_name,
         "데이터": {"direct": "직접촬영", "direct_web": "직접촬영+웹"}[cfg["data"]], "증강": cfg["aug"],
         "옵티마이저": "SGD(모멘텀 0.9)" if cfg["opt"] == "sgd" else "Adam", "학습률": cfg["lr"], "epoch": f"{len(history)}/{cfg['epochs']}", "배치": cfg["batch"],

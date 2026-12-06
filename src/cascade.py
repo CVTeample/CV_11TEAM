@@ -9,7 +9,7 @@
    - p2 < 하한 → 단풍 / 범위 안 → 애매함 / p2 > 상한 → 단풍 아님
 
 애매함 범위는 runs/<실행 이름>/ambiguity.json에서 읽는다(ambiguity.py가 검증 데이터로 만듦).
-파일이 없으면 0.3~0.7 [시작값]. 지금 모델 2(임시)는 검증 단풍 아님이 2장뿐이라 범위를 정하지 못해 시작값을 쓴다.
+파일이 없으면 0.3~0.7 [시작값]. 최종 모델 2도 검증에서 틀린 사진이 없어 시작값 0.3~0.7을 쓴다(검증 단풍 아님 2장).
 
 사용(확인용): python -I src/cascade.py 사진1.jpg 사진2.jpg ...
 """
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import RUNS  # noqa: E402
 from predict import DEFAULT_RUN, Predictor  # noqa: E402
 
-MODEL2_RUN = "T2_tmp_effb0_feature"  # 임시 모델 2 (model2_tmp.py). 최종 모델 2가 나오면 바꾼다
+MODEL2_RUN = "M2_effb0_finetune_s42"  # 최종 모델 2 (model2.py, 12-06). 임시였던 것은 T2_tmp_effb0_feature
 MODEL2_CLASSES = ["단풍", "단풍 아님"]
 DEFAULT_BAND = (0.3, 0.7)  # [시작값] 범위 파일이 없을 때
 
