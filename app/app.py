@@ -8,7 +8,7 @@
 - 수업 조건대로 이 컴퓨터 안에서만 열린다(127.0.0.1, 외부 공유 안 함). Gradio 사용 통계 전송은 끈다
 
 실행 (저장소 맨 위에서): python -I app/app.py   → 브라우저에서 http://127.0.0.1:7860
-필요한 학습 결과(git에 없음, 따로 받음): runs/N_effb0_finetune_direct_ep60/, runs/M2_effb0_finetune_s42/
+필요한 학습 결과(저장소에 포함): runs/N_effb0_finetune_direct_ep60/, runs/M2_effb0_finetune_s42/
 """
 
 import argparse

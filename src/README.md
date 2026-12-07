@@ -23,7 +23,7 @@ python -m venv .venv
 | `evaluate.py` | 학습 곡선·지표·혼동행렬 그림·예측 목록·Grad-CAM → `runs/<이름>/eval/` |
 | `experiments.py` | 실험 B~M을 시드 3개(42·7·123)로 실행(`python experiments.py K L M`처럼 골라서도). G는 비율 4개 × 시드 3개. 끝나면 `runs/요약.csv`(평균±표준편차), `runs/G_데이터양.png` |
 | `speed.py` | 모델별 사진 1장 판정 시간(CPU·GPU) → `runs/추론속도.csv` |
-| `results/` | 발표·공유용으로 `runs/`에서 복사해 둔 요약표와 그림 (runs/는 git에 안 올라감) |
+| `results/` | 발표·공유용으로 `runs/`에서 복사해 둔 요약표와 그림 (runs/는 데모용 최종 모델 2개만 git에 올라감) |
 | `predict.py` | 학습 결과(`runs/<이름>/`)로 사진 한 장 판정 → 클래스별 확률. 기본 모델 1 = `N_effb0_finetune_direct_ep60` |
 | `cascade.py` | 모델 1 → 모델 2 → 최종 판정(초록잎 / 단풍 / 단풍 아님 / 애매함). 애매함 범위는 `runs/<이름>/ambiguity.json` |
 | `ambiguity.py` | 애매함 범위를 검증 데이터로 정함 → `results/애매함_범위.md`. `--model2`면 모델 2 → `results/애매함_범위_모델2.md`. 범위는 `runs/<데모 모델>/ambiguity.json` |

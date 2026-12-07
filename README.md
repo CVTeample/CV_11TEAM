@@ -37,7 +37,7 @@
 - **영상** 탭: 2초 안팎 영상 업로드 또는 웹캠 녹화 → 장면 8장을 고르게 뽑아 확률 평균으로 판정, 장면별 판정도 표시
 - 모델 1이 애매하면 모델 2 결과는 '참고용'으로만 보여 준다. 읽지 못하는 파일은 다시 올려 달라고 안내한다
 - 이 컴퓨터 안에서만 열린다(127.0.0.1, 외부 공유 안 함). Gradio 사용 통계 전송은 끈다
-- **필요한 학습 결과** (git에 없음, 팀 드라이브로 받아 저장소 맨 위 `runs/` 아래에 푼다): `runs/N_effb0_finetune_direct_ep60/`(모델 1), `runs/M2_effb0_finetune_s42/`(모델 2). 각 폴더에 `best.pth`·`config.json`·`ambiguity.json`이 있어야 한다. 두 폴더를 묶은 zip(`CV11_데모_가중치_모델1_모델2.zip`, 약 34MB)을 `runs/` 안에 풀면 된다
+- **학습 결과(가중치)는 저장소에 들어 있다**: `runs/N_effb0_finetune_direct_ep60/`(모델 1), `runs/M2_effb0_finetune_s42/`(모델 2). 각 폴더에 `best.pth`·`config.json`·`ambiguity.json`이 있어서 clone하면 앱을 바로 실행할 수 있다
 - GPU가 없어도 된다(CPU에서 사진 1장 약 20ms, 데스크톱 기준)
 
 ## 팀원
@@ -59,7 +59,7 @@
 ## 폴더 구조
 ```
 data/        데이터 (Git에 안 올림)
-runs/        학습 결과·가중치 (Git에 안 올림)
+runs/        학습 결과·가중치 (최종 모델 2개만 Git에 올림)
 src/         학습·평가 코드, results/ = 발표·공유용 결과표와 그림, splits/ = 분할 목록
 app/         데모 웹앱 (app.py)
 notebooks/   실험 노트북

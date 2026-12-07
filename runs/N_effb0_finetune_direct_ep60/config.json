@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "data": "direct",
+  "aug": "basic",
+  "batch": 16,
+  "epochs": 60,
+  "patience": 10,
+  "init": "N_effb0_feature_direct_ep60",
+  "opt": "adam",
+  "frac": 1.0,
+  "view": "crop",
+  "gray": false,
+  "head_dropout": 0.0,
+  "wd": 0.0,
+  "name": "N_effb0_finetune_direct_ep60",
+  "exp": "N",
+  "model": "efficientnet_b0",
+  "stage": "finetune",
+  "lr": 0.0001
+}

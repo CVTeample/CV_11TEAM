@@ -70,6 +70,6 @@ Read this before doing anything. Reply in Korean. Code comments in Korean (the c
 - Markdown links to files with spaces or parentheses (e.g. `팀플안내(컴퓨터비전응용).pdf`, `data2(추가촬영)`) break at `)`: encode as `%20`, `%28`, `%29`.
 
 ## What not to commit
-- `data/`, `runs/`, model weights (`*.pth`, `*.pt`): too big, and photos may show faces or personal information.
+- `data/` (photos may show faces or personal information) and `runs/`, model weights (`*.pth`, `*.pt`): too big. Exception (team decision 2026-12-07): the two final demo runs `runs/N_effb0_finetune_direct_ep60/` and `runs/M2_effb0_finetune_s42/` (best.pth, config.json, ambiguity.json, result.json, history.csv) are committed so the app runs right after cloning.
 - API keys and tokens.
 - The handout PDF contains other students' names. It is in the repo only while the repo is **private**. Before making the repo public, deleting the file is not enough (it stays in git history): remove it from history or move the code to a fresh public repo.

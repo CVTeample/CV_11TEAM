@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "data": "direct_web",
+  "aug": "basic",
+  "batch": 16,
+  "epochs": 60,
+  "patience": 10,
+  "init": "M2_effb0_feature_s42",
+  "opt": "adam",
+  "frac": 1.0,
+  "view": "crop",
+  "gray": false,
+  "head_dropout": 0.0,
+  "wd": 0.0,
+  "name": "M2_effb0_finetune_s42",
+  "stage": "finetune",
+  "exp": "모델2",
+  "target": 2,
+  "model": "efficientnet_b0",
+  "split": "model2",
+  "split_tag": "model2(12-06, 단풍74·단풍아님 직접11+웹39)",
+  "lr": 0.0001
+}
