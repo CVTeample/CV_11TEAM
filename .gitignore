@@ -16,3 +16,11 @@ runs/
 # 수업 안내 원본 hwp (pdf는 비공개 동안만 올려 둠, 다른 학생 이름이 있어 공개 전에 지울 것)
 *.hwp
 팀플.txt
+
+# 사진 원본은 올리지 않음 (공개 저장소, 용량). 사진은 팀 드라이브로 공유
+sandbox/**/*.jpg
+sandbox/**/*.jpeg
+sandbox/**/*.JPG
+sandbox/**/*.heic
+docs/스크린샷*
+!sandbox/KimSuYeon125/label_review/*.jpg
